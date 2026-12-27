@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Reveal from "@/components/reveal";
 import { Button } from "@/components/ui/button";
 import { SECTION_LINKS, SIGN_IN_HREF, startAction } from "./links";
 import { SAMPLE_BRAND } from "./sample-data";
@@ -9,16 +10,20 @@ export function FinalCta({ loggedIn }: { loggedIn: boolean }) {
   return (
     <section className="bg-primary px-4 py-20 text-primary-foreground sm:px-6 sm:py-28">
       <div className="mx-auto flex max-w-6xl flex-col items-start gap-9 lg:flex-row lg:items-end lg:justify-between">
-        <h2 className="max-w-[19ch] text-balance font-landing text-4xl font-bold leading-[1.05] tracking-[-0.03em] sm:text-6xl">
-          Your happiest customers have something to say. Give them a place to say
-          it.
-        </h2>
-        <Button
-          asChild
-          className="h-14 shrink-0 bg-secondary px-7 text-lg text-secondary-foreground hover:bg-secondary/90"
-        >
-          <Link href={start.href}>{start.label}</Link>
-        </Button>
+        <Reveal>
+          <h2 className="max-w-[19ch] text-balance font-landing text-4xl font-bold leading-[1.05] tracking-[-0.03em] sm:text-6xl">
+            Your happiest customers have something to say. Give them a place to
+            say it.
+          </h2>
+        </Reveal>
+        <Reveal delay={0.1}>
+          <Button
+            asChild
+            className="h-14 shrink-0 bg-secondary px-7 text-lg text-secondary-foreground hover:bg-secondary/90"
+          >
+            <Link href={start.href}>{start.label}</Link>
+          </Button>
+        </Reveal>
       </div>
     </section>
   );

@@ -90,7 +90,9 @@ export default function LandingNav({ session }: { session: Session | null }) {
                 <Link href={start.href}>
                   {/* The full label does not fit beside the logo on the narrowest phones. */}
                   <span className="min-[400px]:hidden">Start free</span>
-                  <span className="hidden min-[400px]:inline">{start.label}</span>
+                  <span className="hidden min-[400px]:inline">
+                    {start.label}
+                  </span>
                 </Link>
               </Button>
             </>
@@ -111,7 +113,7 @@ export default function LandingNav({ session }: { session: Session | null }) {
               side="top"
               className={cn(
                 landingFont.variable,
-                "landing-theme rounded-b-2xl px-4 text-foreground pb-6 pt-4 font-geist sm:px-6 [&>button]:right-3 [&>button]:top-2.5 [&>button]:flex [&>button]:h-11 [&>button]:w-11 [&>button]:items-center [&>button]:justify-center data-[state=open]:[&>button]:bg-transparent",
+                "landing-theme ease-smooth data-[state=closed]:duration-200 data-[state=open]:duration-[400ms] motion-reduce:![--tw-enter-translate-y:0] motion-reduce:![--tw-exit-translate-y:0] rounded-b-2xl px-4 text-foreground pb-6 pt-4 font-geist sm:px-6 [&>button]:right-3 [&>button]:top-2.5 [&>button]:flex [&>button]:h-11 [&>button]:w-11 [&>button]:items-center [&>button]:justify-center data-[state=open]:[&>button]:bg-transparent",
               )}
               onCloseAutoFocus={(event) => {
                 // Returning focus to the menu button would undo the jump to a section.

@@ -1,13 +1,5 @@
-import {
-  getMetadataBase,
-  SITE_DESCRIPTION,
-  SITE_NAME,
-} from "@/lib/opengraph";
-import {
-  PLAN_DISPLAY_NAMES,
-  PLAN_PRICES,
-  PlanType,
-} from "@/lib/subscription";
+import { getMetadataBase, SITE_DESCRIPTION, SITE_NAME } from "@/lib/opengraph";
+import { PLAN_DISPLAY_NAMES, PLAN_PRICES, PlanType } from "@/lib/subscription";
 
 const jsonLd = {
   "@context": "https://schema.org",

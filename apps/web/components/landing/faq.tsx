@@ -1,3 +1,4 @@
+import Reveal from "@/components/reveal";
 import {
   Accordion,
   AccordionContent,
@@ -45,19 +46,27 @@ export default function Faq() {
   return (
     <section id="faq" className="scroll-mt-16 px-4 py-20 sm:px-6 sm:py-28">
       <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
-        <SectionHeading title="Questions people ask first" />
-        <Accordion type="single" collapsible defaultValue={QUESTIONS[0].question}>
-          {QUESTIONS.map(({ question, answer }) => (
-            <AccordionItem key={question} value={question}>
-              <AccordionTrigger className="gap-6 rounded-md py-5 font-landing text-lg outline-none hover:no-underline focus-visible:ring-2 focus-visible:ring-ring sm:text-xl">
-                {question}
-              </AccordionTrigger>
-              <AccordionContent className="max-w-2xl pb-6 text-base leading-relaxed text-muted-foreground">
-                {answer}
-              </AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
+        <Reveal>
+          <SectionHeading title="Questions people ask first" />
+        </Reveal>
+        <Reveal delay={0.1}>
+          <Accordion
+            type="single"
+            collapsible
+            defaultValue={QUESTIONS[0].question}
+          >
+            {QUESTIONS.map(({ question, answer }) => (
+              <AccordionItem key={question} value={question}>
+                <AccordionTrigger className="gap-6 rounded-md py-5 font-landing text-lg outline-none hover:no-underline focus-visible:ring-2 focus-visible:ring-ring sm:text-xl">
+                  {question}
+                </AccordionTrigger>
+                <AccordionContent className="max-w-2xl pb-6 text-base leading-relaxed text-muted-foreground">
+                  {answer}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </Reveal>
       </div>
     </section>
   );

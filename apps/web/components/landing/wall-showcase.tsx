@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useMotionReduced } from "@/components/reveal";
+import Reveal, { useMotionReduced } from "@/components/reveal";
 import {
   Carousel,
   CarouselContent,
@@ -15,7 +15,8 @@ import { Switch } from "@/components/ui/switch";
 import { WALL_OF_LOVE_LAYOUTS } from "@/lib/constants";
 import type { WallOfLoveStyle } from "@/lib/wall-of-love-settings";
 import { cn } from "@/lib/utils";
-import { ChoiceGroup, SectionHeading, WallCard } from "./parts";
+import { ChoiceGroup } from "./choice-group";
+import { SectionHeading, WallCard } from "./parts";
 import { SAMPLE_BRAND, WALL_SAMPLES } from "./sample-data";
 
 const LAYOUTS: { value: WallOfLoveStyle; label: string }[] =
@@ -31,7 +32,7 @@ export default function WallShowcase() {
       className="landing-dark scroll-mt-16 overflow-hidden bg-secondary px-4 py-20 text-secondary-foreground sm:px-6 sm:py-28"
     >
       <div className="mx-auto max-w-6xl">
-        <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+        <Reveal className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
           <SectionHeading
             title="Give your best reviews a home of their own"
             className="[&_p]:text-white/75"
@@ -55,29 +56,35 @@ export default function WallShowcase() {
                 onCheckedChange={setShowRating}
                 className="data-[state=unchecked]:bg-white/25"
               />
-              <Label htmlFor="landing-wall-ratings" className="cursor-pointer text-white">
+              <Label
+                htmlFor="landing-wall-ratings"
+                className="cursor-pointer text-white"
+              >
                 Star ratings
               </Label>
             </div>
           </div>
-        </div>
+        </Reveal>
       </div>
 
-      <div className="mt-12 sm:mt-16">
+      <Reveal delay={0.1} className="mt-12 sm:mt-16">
         <p className="text-center font-landing text-xl font-semibold sm:text-2xl">
           What people say about {SAMPLE_BRAND}
         </p>
         <p className="mt-1 text-center text-sm text-white/70">
           Sample wall. Yours will hold your customers&apos; words.
         </p>
-        <div key={layout} className="mt-8 motion-safe:animate-wol-enter">
+        <div
+          key={layout}
+          className="mt-8 motion-safe:animate-landing-swap motion-reduce:animate-landing-fade"
+        >
           {layout === "list" && <GridWall showRating={showRating} />}
           {layout === "carousel" && <CarouselWall showRating={showRating} />}
           {layout === "infiniteScrollHorizontal" && (
             <MarqueeWall showRating={showRating} />
           )}
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }
@@ -113,7 +120,10 @@ function CarouselWall({ showRating }: { showRating: boolean }) {
       <Carousel opts={{ align: "start" }} aria-label="Sample testimonials">
         <CarouselContent>
           {WALL_SAMPLES.map((item) => (
-            <CarouselItem key={item.id} className="basis-[88%] sm:basis-1/2 lg:basis-1/3">
+            <CarouselItem
+              key={item.id}
+              className="basis-[88%] sm:basis-1/2 lg:basis-1/3"
+            >
               <WallCard item={item} showRating={showRating} />
             </CarouselItem>
           ))}

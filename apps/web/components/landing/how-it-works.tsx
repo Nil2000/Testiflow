@@ -1,5 +1,6 @@
 "use client";
 
+import { useId, useState } from "react";
 import * as Tabs from "@radix-ui/react-tabs";
 import {
   Archive,
@@ -13,6 +14,7 @@ import {
   Video,
 } from "lucide-react";
 import Reveal from "@/components/reveal";
+import { SelectedIndicator } from "./motion-parts";
 import { Initial, ReviewTag, SectionHeading, Stars, VideoStill } from "./parts";
 import {
   AISHA,
@@ -60,6 +62,9 @@ const STEPS = [
 ] as const;
 
 export default function HowItWorks() {
+  const [step, setStep] = useState<string>("collect");
+  const group = useId();
+
   return (
     <section
       id="how-it-works"
@@ -72,60 +77,64 @@ export default function HowItWorks() {
           </SectionHeading>
         </Reveal>
 
-        <Tabs.Root defaultValue="collect" className="mt-10 sm:mt-14">
-          <Tabs.List
-            aria-label="How TestiFlow works"
-            className="grid grid-cols-3 border-b border-border"
-          >
-            {STEPS.map((step, index) => (
-              <Tabs.Trigger
-                key={step.id}
-                value={step.id}
-                className="group relative flex items-baseline gap-2 rounded-t-lg px-1 pb-4 pt-2 text-left font-landing text-lg font-bold tracking-[-0.02em] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:text-foreground sm:gap-3 sm:text-3xl"
-              >
-                <span className="text-sm font-semibold sm:text-lg">
-                  {index + 1}.
-                </span>
-                {step.title}
-                <span
-                  className="absolute inset-x-0 -bottom-px h-[3px] origin-left scale-x-0 bg-primary transition-transform duration-300 ease-out group-data-[state=active]:scale-x-100 motion-reduce:transition-none"
-                  aria-hidden="true"
-                />
-              </Tabs.Trigger>
-            ))}
-          </Tabs.List>
-
-          {STEPS.map(({ id, summary, points, Preview }) => (
-            <Tabs.Content
-              key={id}
-              value={id}
-              className="rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:data-[state=active]:animate-wol-enter"
+        <Reveal delay={0.1} className="mt-10 sm:mt-14">
+          <Tabs.Root value={step} onValueChange={setStep}>
+            <Tabs.List
+              aria-label="How TestiFlow works"
+              className="grid grid-cols-3 border-b border-border"
             >
-              <div className="grid items-center gap-8 pt-8 lg:grid-cols-[1fr_1.45fr] lg:gap-16 lg:pt-12 [&>*]:min-w-0">
-                <div>
-                  <p className="text-balance font-landing text-2xl font-semibold leading-snug tracking-[-0.015em]">
-                    {summary}
-                  </p>
-                  <ul className="mt-6 space-y-3.5">
-                    {points.map((point) => (
-                      <li key={point} className="flex gap-3 leading-relaxed">
-                        <Check
-                          className="mt-1 h-4 w-4 shrink-0 text-secondary dark:text-primary"
-                          strokeWidth={3}
-                          aria-hidden="true"
-                        />
-                        {point}
-                      </li>
-                    ))}
-                  </ul>
+              {STEPS.map((item, index) => (
+                <Tabs.Trigger
+                  key={item.id}
+                  value={item.id}
+                  className="relative flex items-baseline gap-2 rounded-t-lg px-1 pb-4 pt-2 text-left font-landing text-lg font-bold tracking-[-0.02em] text-muted-foreground outline-none transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:text-foreground sm:gap-3 sm:text-3xl"
+                >
+                  <span className="text-sm font-semibold sm:text-lg">
+                    {index + 1}.
+                  </span>
+                  {item.title}
+                  {step === item.id && (
+                    <SelectedIndicator
+                      id={group}
+                      className="absolute inset-x-0 -bottom-px h-[3px] bg-primary"
+                    />
+                  )}
+                </Tabs.Trigger>
+              ))}
+            </Tabs.List>
+
+            {STEPS.map(({ id, summary, points, Preview }) => (
+              <Tabs.Content
+                key={id}
+                value={id}
+                className="rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:data-[state=active]:animate-landing-swap motion-reduce:data-[state=active]:animate-landing-fade"
+              >
+                <div className="grid items-center gap-8 pt-8 lg:grid-cols-[1fr_1.45fr] lg:gap-16 lg:pt-12 [&>*]:min-w-0">
+                  <div>
+                    <p className="text-balance font-landing text-2xl font-semibold leading-snug tracking-[-0.015em]">
+                      {summary}
+                    </p>
+                    <ul className="mt-6 space-y-3.5">
+                      {points.map((point) => (
+                        <li key={point} className="flex gap-3 leading-relaxed">
+                          <Check
+                            className="mt-1 h-4 w-4 shrink-0 text-secondary dark:text-primary"
+                            strokeWidth={3}
+                            aria-hidden="true"
+                          />
+                          {point}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="flex min-h-[25rem] items-center justify-center rounded-3xl bg-accent p-4 sm:p-10 lg:min-h-[29rem]">
+                    <Preview />
+                  </div>
                 </div>
-                <div className="flex min-h-[25rem] items-center justify-center rounded-3xl bg-accent p-4 sm:p-10 lg:min-h-[29rem]">
-                  <Preview />
-                </div>
-              </div>
-            </Tabs.Content>
-          ))}
-        </Tabs.Root>
+              </Tabs.Content>
+            ))}
+          </Tabs.Root>
+        </Reveal>
       </div>
     </section>
   );
@@ -135,7 +144,10 @@ function CollectPreview() {
   return (
     <div className="w-full max-w-md">
       <p className="flex items-center gap-2 rounded-full bg-card px-4 py-3 text-sm font-medium">
-        <Link2 className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <Link2
+          className="h-4 w-4 shrink-0 text-muted-foreground"
+          aria-hidden="true"
+        />
         <span className="truncate">{SAMPLE_LINK}</span>
       </p>
       <div className="mt-3 rounded-2xl bg-card p-6 text-center sm:p-8">
@@ -146,9 +158,15 @@ function CollectPreview() {
           {SAMPLE_BRAND} would love to hear from you.
         </p>
         <ul className="mx-auto mt-5 max-w-xs space-y-2 text-left text-sm">
-          <li className="rounded-lg bg-muted px-3.5 py-2.5">What did you make?</li>
-          <li className="rounded-lg bg-muted px-3.5 py-2.5">What surprised you?</li>
-          <li className="rounded-lg bg-muted px-3.5 py-2.5">Would you come back?</li>
+          <li className="rounded-lg bg-muted px-3.5 py-2.5">
+            What did you make?
+          </li>
+          <li className="rounded-lg bg-muted px-3.5 py-2.5">
+            What surprised you?
+          </li>
+          <li className="rounded-lg bg-muted px-3.5 py-2.5">
+            Would you come back?
+          </li>
         </ul>
         <div className="mt-5 flex flex-wrap justify-center gap-2 text-sm font-medium">
           <span className="flex items-center gap-2 rounded-lg bg-secondary px-3.5 py-2.5 text-secondary-foreground">
@@ -177,7 +195,10 @@ function ManagePreview() {
       </div>
       <ul className="divide-y divide-border">
         {[MARCUS, AISHA, JONAH, SPAM].map((item) => (
-          <li key={item.id} className="flex items-center gap-3 px-4 py-3.5 sm:px-5">
+          <li
+            key={item.id}
+            className="flex items-center gap-3 px-4 py-3.5 sm:px-5"
+          >
             <Initial name={item.name} />
             <div className="min-w-0 flex-1">
               <p className="flex items-center gap-2 text-sm font-semibold">
@@ -233,8 +254,14 @@ function ShowcasePreview() {
       </div>
       <ul className="space-y-3">
         {outputs.map(({ icon: Icon, title, detail }) => (
-          <li key={title} className="flex items-center gap-3.5 rounded-2xl bg-card p-4">
-            <Icon className="h-5 w-5 shrink-0 text-secondary dark:text-primary" aria-hidden="true" />
+          <li
+            key={title}
+            className="flex items-center gap-3.5 rounded-2xl bg-card p-4"
+          >
+            <Icon
+              className="h-5 w-5 shrink-0 text-secondary dark:text-primary"
+              aria-hidden="true"
+            />
             <div className="min-w-0">
               <p className="text-sm font-semibold">{title}</p>
               <p className="truncate text-sm text-muted-foreground">{detail}</p>

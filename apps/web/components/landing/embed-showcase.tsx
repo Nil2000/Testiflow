@@ -2,28 +2,41 @@
 
 import { useState, type CSSProperties } from "react";
 import Image from "next/image";
-import { ChoiceGroup, Initial, SectionHeading, Stars } from "./parts";
+import Reveal from "@/components/reveal";
+import { ChoiceGroup } from "./choice-group";
+import { Initial, SectionHeading, Stars } from "./parts";
 import { AISHA, SAMPLE_BRAND } from "./sample-data";
 
+// Border and shadow are both box-shadow layers, so either can change smoothly
+// without moving the text inside the card.
 const BORDER = {
-  none: { label: "None", style: { border: "2px solid transparent" } },
-  thin: { label: "Thin", style: { border: "2px solid #d5dedb" } },
-  bold: { label: "Bold", style: { border: "4px solid #123c38" } },
+  none: { label: "None", style: "inset 0 0 0 0 transparent" },
+  thin: { label: "Thin", style: "inset 0 0 0 2px #d5dedb" },
+  bold: { label: "Bold", style: "inset 0 0 0 4px #6fa39c" },
 };
 
 const BACKGROUND = {
-  white: { label: "White", style: { backgroundColor: "#ffffff", color: "#14211f" } },
-  peach: { label: "Peach", style: { backgroundColor: "#ffe6d8", color: "#14211f" } },
-  ink: { label: "Dark", style: { backgroundColor: "#123c38", color: "#ffffff" } },
+  white: {
+    label: "White",
+    style: { backgroundColor: "#ffffff", color: "#14211f" },
+  },
+  peach: {
+    label: "Peach",
+    style: { backgroundColor: "#ffe6d8", color: "#14211f" },
+  },
+  ink: {
+    label: "Dark",
+    style: { backgroundColor: "#123c38", color: "#ffffff" },
+  },
 };
 
 const SHADOW = {
-  none: { label: "None", style: { boxShadow: "0 0 0 0 transparent" } },
+  none: { label: "None", style: "0 0 0 0 transparent" },
   soft: {
     label: "Soft",
-    style: { boxShadow: "0 25px 50px -12px rgb(10 40 35 / 0.4)" },
+    style: "0 25px 50px -12px rgb(10 40 35 / 0.4)",
   },
-  solid: { label: "Solid", style: { boxShadow: "9px 9px 0 0 #ff8a4c" } },
+  solid: { label: "Solid", style: "9px 9px 0 0 #ff8a4c" },
 };
 
 const FONT = {
@@ -39,7 +52,7 @@ const SNIPPET = `<iframe
   title="Testimonial from Aisha K.">
 </iframe>`;
 
-type Presets = Record<string, { label: string; style: CSSProperties }>;
+type Presets = Record<string, { label: string; style: CSSProperties | string }>;
 
 function toOptions<T extends Presets>(presets: T) {
   return (Object.keys(presets) as Extract<keyof T, string>[]).map((value) => ({
@@ -50,21 +63,27 @@ function toOptions<T extends Presets>(presets: T) {
 
 export default function EmbedShowcase() {
   const [border, setBorder] = useState<keyof typeof BORDER>("none");
-  const [background, setBackground] = useState<keyof typeof BACKGROUND>("white");
+  const [background, setBackground] =
+    useState<keyof typeof BACKGROUND>("white");
   const [shadow, setShadow] = useState<keyof typeof SHADOW>("soft");
   const [font, setFont] = useState<keyof typeof FONT>("sans");
 
   return (
     <section id="embed" className="scroll-mt-16 px-4 py-20 sm:px-6 sm:py-28">
       <div className="mx-auto max-w-6xl">
-        <SectionHeading title="Put one good review right beside the buy button">
-          Style a testimonial, paste the snippet, and it shows up on the site you
-          already have.
-        </SectionHeading>
+        <Reveal>
+          <SectionHeading title="Put one good review right beside the buy button">
+            Style a testimonial, paste the snippet, and it shows up on the site
+            you already have.
+          </SectionHeading>
+        </Reveal>
 
         <div className="mt-10 grid items-center gap-8 sm:mt-14 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-14 [&>*]:min-w-0">
           {/* A stand-in for the customer's own website, so it stays light in both themes. */}
-          <div className="overflow-hidden rounded-2xl border border-border shadow-[0_24px_60px_-36px_rgb(10_40_35/0.5)]">
+          <Reveal
+            delay={0.1}
+            className="overflow-hidden rounded-2xl border border-border shadow-[0_24px_60px_-36px_rgb(10_40_35/0.5)]"
+          >
             <div className="flex h-11 items-center gap-4 border-b border-border bg-muted px-4">
               <span className="flex gap-1.5" aria-hidden="true">
                 <span className="h-2.5 w-2.5 rounded-full bg-foreground/20" />
@@ -91,11 +110,10 @@ export default function EmbedShowcase() {
                   </p>
                 </div>
                 <figure
-                  className="w-full max-w-sm self-end rounded-[15px] p-5 transition-[background-color,border-color,box-shadow,color] duration-300 motion-reduce:transition-none sm:p-6"
+                  className="w-full max-w-sm self-end rounded-[15px] p-5 transition-[background-color,box-shadow,color] duration-[250ms] ease-smooth motion-reduce:transition-none sm:p-6"
                   style={{
-                    ...BORDER[border].style,
                     ...BACKGROUND[background].style,
-                    ...SHADOW[shadow].style,
+                    boxShadow: `${BORDER[border].style}, ${SHADOW[shadow].style}`,
                     ...FONT[font].style,
                   }}
                 >
@@ -113,9 +131,9 @@ export default function EmbedShowcase() {
                 </figure>
               </div>
             </div>
-          </div>
+          </Reveal>
 
-          <div>
+          <Reveal delay={0.2}>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
               <ChoiceGroup
                 label="Border"
@@ -153,7 +171,7 @@ export default function EmbedShowcase() {
               Styles are saved with the testimonial, so you can restyle it later
               without touching your site&apos;s code.
             </p>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>

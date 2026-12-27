@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { THEME_CHOICES } from "@/components/theme-constant";
+import { FADE_SECONDS } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const PICKS = ["minty", "coral-sunset", "oceanic", "midnight"];
@@ -15,13 +17,28 @@ export default function FormThemePreview() {
     <div>
       <div
         className={cn(
-          "flex min-h-[27rem] flex-col items-center justify-between gap-6 rounded-3xl p-4 sm:p-7",
-          selected.bg,
+          "relative isolate flex min-h-[27rem] overflow-hidden flex-col items-center justify-between gap-6 rounded-3xl p-4 sm:p-7",
         )}
       >
+        {/* Gradients cannot transition, so each theme fades in over the last. */}
+        <AnimatePresence initial={false}>
+          <motion.div
+            key={selected.value}
+            className={cn("absolute inset-0 -z-10", selected.bg)}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            // Holds underneath until the new one covers it, so nothing shows through.
+            exit={{ opacity: 0.99 }}
+            transition={{ duration: FADE_SECONDS, ease: "easeOut" }}
+            aria-hidden="true"
+          />
+        </AnimatePresence>
         <div
-          className={cn("my-auto w-full max-w-sm rounded-2xl p-6", selected.textClass)}
-          style={{ background: selected.mainContainerBg }}
+          className={cn(
+            "my-auto w-full max-w-sm rounded-2xl p-6 transition-colors duration-[250ms] ease-out",
+            selected.textClass,
+          )}
+          style={{ backgroundColor: selected.mainContainerBg }}
         >
           <p className="font-landing text-2xl font-bold tracking-[-0.02em]">
             Tell us about your class
@@ -33,7 +50,7 @@ export default function FormThemePreview() {
           <div className="mt-5 flex flex-wrap gap-2 text-sm font-medium">
             <span
               className={cn(
-                "rounded-lg px-3.5 py-2.5 text-white",
+                "rounded-lg px-3.5 py-2.5 transition-colors duration-[250ms] ease-out text-white",
                 selected.primaryButtonColor,
               )}
             >
@@ -41,7 +58,7 @@ export default function FormThemePreview() {
             </span>
             <span
               className={cn(
-                "rounded-lg px-3.5 py-2.5",
+                "rounded-lg px-3.5 py-2.5 transition-colors duration-[250ms] ease-out",
                 selected.secondaryButtonColor,
               )}
             >
@@ -63,7 +80,7 @@ export default function FormThemePreview() {
                 aria-pressed={active}
                 onClick={() => setSelected(theme)}
                 className={cn(
-                  "flex min-h-11 items-center gap-2 rounded-full border-2 px-2.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+                  "flex min-h-11 items-center gap-2 rounded-full border-2 px-2.5 text-sm font-medium outline-none transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-ring",
                   active
                     ? "border-white bg-primary-foreground text-white"
                     : "border-transparent bg-white text-primary-foreground hover:bg-white/80",

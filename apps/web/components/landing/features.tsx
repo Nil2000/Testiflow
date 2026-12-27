@@ -25,7 +25,7 @@ export default function Features() {
           <Reveal>
             <FormThemePreview />
           </Reveal>
-          <Reveal delay={0.08}>
+          <Reveal delay={0.1}>
             <AnalyticsPreview />
           </Reveal>
         </div>
@@ -55,8 +55,8 @@ function FeatureText({
 
 function CaptureFeature() {
   return (
-    <Reveal className="mt-12 grid items-center gap-8 sm:mt-16 lg:grid-cols-[1.6fr_1fr] lg:gap-14">
-      <div className="relative pb-28 sm:pb-16">
+    <div className="mt-12 grid items-center gap-8 sm:mt-16 lg:grid-cols-[1.6fr_1fr] lg:gap-14">
+      <Reveal className="relative pb-28 sm:pb-16">
         <VideoStill
           video={MARCUS.video!}
           sizes="(min-width: 1024px) 700px, 100vw"
@@ -79,14 +79,14 @@ function CaptureFeature() {
           <p className="mt-3 text-sm leading-relaxed">{PRIYA.quote}</p>
           <p className="mt-3 text-sm font-medium">{PRIYA.name}</p>
         </div>
-      </div>
-      <div>
+      </Reveal>
+      <Reveal delay={0.1}>
         <FeatureText title="Say it on camera, or type it out">
           Customers record in the browser, upload a clip, or write a few lines.
           They choose what feels easy, or you limit a space to one format.
         </FeatureText>
-      </div>
-    </Reveal>
+      </Reveal>
+    </div>
   );
 }
 
@@ -127,23 +127,25 @@ function InsightsFeature() {
           </div>
         </div>
         <ul className="flex flex-col divide-y divide-border self-center">
-          {results.map(({ item, kind }) => (
-            <li
-              key={item.id}
-              className="grid gap-3 py-6 first:pt-0 last:pb-0 sm:grid-cols-[1fr_auto] sm:gap-8"
-            >
-              <p
-                className={
-                  kind === "spam"
-                    ? "text-pretty font-landing text-xl font-medium leading-snug tracking-[-0.01em] text-muted-foreground line-through decoration-1 sm:text-2xl"
-                    : "text-pretty font-landing text-xl font-medium leading-snug tracking-[-0.01em] sm:text-2xl"
-                }
+          {results.map(({ item, kind }, index) => (
+            <li key={item.id} className="py-6 first:pt-0 last:pb-0">
+              <Reveal
+                delay={0.1 * (index + 1)}
+                className="grid gap-3 sm:grid-cols-[1fr_auto] sm:gap-8"
               >
-                {item.quote}
-              </p>
-              <span className="sm:pt-1.5">
-                <ReviewTag kind={kind} />
-              </span>
+                <p
+                  className={
+                    kind === "spam"
+                      ? "text-pretty font-landing text-xl font-medium leading-snug tracking-[-0.01em] text-muted-foreground line-through decoration-1 sm:text-2xl"
+                      : "text-pretty font-landing text-xl font-medium leading-snug tracking-[-0.01em] sm:text-2xl"
+                  }
+                >
+                  {item.quote}
+                </p>
+                <span className="sm:pt-1.5">
+                  <ReviewTag kind={kind} />
+                </span>
+              </Reveal>
             </li>
           ))}
         </ul>

@@ -55,7 +55,13 @@ export function Stars({
   );
 }
 
-export function Initial({ name, className }: { name: string; className?: string }) {
+export function Initial({
+  name,
+  className,
+}: {
+  name: string;
+  className?: string;
+}) {
   return (
     <span
       className={cn(
@@ -70,7 +76,8 @@ export function Initial({ name, className }: { name: string; className?: string 
 }
 
 const TAG_STYLES = {
-  positive: "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200",
+  positive:
+    "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200",
   negative: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
   neutral: "bg-muted text-foreground",
   spam: "bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200",
@@ -149,12 +156,26 @@ export function WallCard({
         className,
       )}
     >
-      {showRating && <Stars count={item.rating} />}
+      {/* Collapses with its share of the flex gap, so the card closes up smoothly. */}
+      <div
+        aria-hidden={!showRating}
+        className={cn(
+          "grid transition-[grid-template-rows,margin,opacity] duration-[250ms] ease-smooth motion-reduce:transition-opacity",
+          showRating
+            ? "grid-rows-[1fr]"
+            : cn("grid-rows-[0fr] opacity-0", compact ? "-mb-2.5" : "-mb-4"),
+        )}
+      >
+        <Stars count={item.rating} className="min-h-0 overflow-hidden" />
+      </div>
       {item.video ? (
         <VideoStill
           video={item.video}
           sizes={sizes}
-          className={cn("rounded-lg", compact ? "aspect-[16/10]" : "aspect-[4/3]")}
+          className={cn(
+            "rounded-lg",
+            compact ? "aspect-[16/10]" : "aspect-[4/3]",
+          )}
         />
       ) : (
         <blockquote
@@ -171,60 +192,5 @@ export function WallCard({
         {item.name}
       </figcaption>
     </figure>
-  );
-}
-
-/** Row of mutually exclusive choices, used by the interactive previews. */
-export function ChoiceGroup<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-  tone = "light",
-  hideLabel = false,
-  className,
-}: {
-  label: string;
-  options: readonly { value: T; label: string }[];
-  value: T;
-  onChange: (value: T) => void;
-  tone?: "light" | "dark";
-  hideLabel?: boolean;
-  className?: string;
-}) {
-  return (
-    <div className={className} role="group" aria-label={label}>
-      {!hideLabel && <p className="mb-2 text-sm font-medium">{label}</p>}
-      <div
-        className={cn(
-          "inline-flex w-full rounded-lg p-1 sm:w-auto",
-          tone === "dark" ? "bg-white/10" : "bg-muted",
-        )}
-      >
-        {options.map((option) => {
-          const active = option.value === value;
-          return (
-            <button
-              key={option.value}
-              type="button"
-              aria-pressed={active}
-              onClick={() => onChange(option.value)}
-              className={cn(
-                "min-h-10 flex-1 whitespace-nowrap rounded-md px-3.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring sm:flex-none",
-                active
-                  ? tone === "dark"
-                    ? "bg-white text-primary-foreground shadow-sm"
-                    : "bg-white text-foreground shadow-sm dark:bg-white/15"
-                  : tone === "dark"
-                    ? "text-white/80 hover:text-white"
-                    : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {option.label}
-            </button>
-          );
-        })}
-      </div>
-    </div>
   );
 }
