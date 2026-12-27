@@ -8,7 +8,7 @@ import { Analytics } from "@vercel/analytics/next";
 import {
   getMetadataBase,
   SITE_DESCRIPTION,
-  SITE_TITLE,
+  SITE_NAME,
   siteMetadata,
 } from "@/lib/opengraph";
 
@@ -18,17 +18,20 @@ const geistSans = Geist({
 });
 
 const geistMono = Geist_Mono({
+  preload: false,
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
 
 const dmSerif = DM_Serif_Text({
+  preload: false,
   display: "swap",
   subsets: ["latin", "latin-ext"],
   variable: "--font-dm-serif",
   weight: ["400"],
 });
 const poppins = Poppins({
+  preload: false,
   variable: "--font-poppins",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
@@ -49,7 +52,7 @@ export default function RootLayout({
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: SITE_TITLE,
+    name: SITE_NAME,
     description: SITE_DESCRIPTION,
     url: getMetadataBase().origin,
   };

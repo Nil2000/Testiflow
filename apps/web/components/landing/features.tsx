@@ -75,7 +75,7 @@ function CaptureFeature() {
           </span>
         </VideoStill>
         <div className="absolute bottom-0 left-4 right-4 rounded-2xl border border-border bg-card p-5 shadow-[0_18px_40px_-20px_rgb(10_40_35/0.45)] sm:left-auto sm:right-8 sm:w-80">
-          <Stars count={5} className="[&_svg]:h-5 [&_svg]:w-5" />
+          <Stars count={5} className="[&_svg]:h-5" />
           <p className="mt-3 text-sm leading-relaxed">{PRIYA.quote}</p>
           <p className="mt-3 text-sm font-medium">{PRIYA.name}</p>
         </div>

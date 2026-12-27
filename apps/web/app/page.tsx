@@ -1,11 +1,10 @@
 import LandingPage from "@/components/landing/landing-page";
-import { auth } from "@/lib/auth";
 import { FALLBACK_IMAGE, SITE_NAME } from "@/lib/opengraph";
 import type { Metadata } from "next";
 
 const title = "TestiFlow: Collect and showcase text and video testimonials";
 const description =
-  "Turn customer feedback into your strongest marketing asset. Collect text and video testimonials with one link, manage them in one inbox, and publish a Wall of Love.";
+  "Collect text and video testimonials with one link, manage them in one inbox, and publish a Wall of Love that puts customer feedback to work.";
 
 export const metadata: Metadata = {
   title: { absolute: title },
@@ -28,7 +27,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function Home() {
-  const session = await auth();
-  return <LandingPage session={session} />;
+// Prerendered for signed-out visitors. Requests with a session cookie are
+// rewritten to /signed-in-home (see next.config.ts).
+export default function Home() {
+  return <LandingPage session={null} />;
 }
