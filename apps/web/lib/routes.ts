@@ -42,6 +42,7 @@ export const reservedPathSegments = new Set([
   "api",
   "embed",
   "not-found",
+  "signed-in-home",
   "404",
   "_next",
   "og",

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Play, Star } from "lucide-react";
+import { Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { SampleTestimonial } from "./sample-data";
 
@@ -26,6 +26,18 @@ export function SectionHeading({
   );
 }
 
+// One path per fill keeps the HTML small: the page shows dozens of star rows.
+const STAR =
+  "l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z";
+const STAR_STEP = 27.4; // 24 units wide plus a 2px gap at the default height.
+
+function starPath(from: number, to: number) {
+  return Array.from({ length: to - from }, (_, i) => {
+    const x = ((from + i) * STAR_STEP + 12).toFixed(1);
+    return `M${x} 2${STAR}`;
+  }).join("");
+}
+
 export function Stars({
   count,
   className,
@@ -35,22 +47,23 @@ export function Stars({
 }) {
   return (
     <span
-      className={cn("flex gap-0.5", className)}
+      className={cn("flex", className)}
       role="img"
       aria-label={`${count} out of 5 stars`}
     >
-      {Array.from({ length: 5 }, (_, i) => (
-        <Star
-          key={i}
-          className={cn(
-            "h-3.5 w-3.5",
-            i < count
-              ? "fill-primary text-primary"
-              : "fill-current text-current opacity-15",
-          )}
-          aria-hidden="true"
-        />
-      ))}
+      <svg
+        viewBox="0 0 133.6 24"
+        className="h-3.5 w-auto"
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path className="fill-primary text-primary" d={starPath(0, count)} />
+        {count < 5 && (
+          <path className="fill-current opacity-15" d={starPath(count, 5)} />
+        )}
+      </svg>
     </span>
   );
 }

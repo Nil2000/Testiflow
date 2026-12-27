@@ -4,6 +4,23 @@ const nextConfig: NextConfig = {
   /* config options here */
   transpilePackages: ["@repo/db"],
   reactStrictMode: false,
+  async rewrites() {
+    // Keeps "/" static for visitors and crawlers, which have no session cookie.
+    const sessionCookies = [
+      "authjs.session-token",
+      "__Secure-authjs.session-token",
+    ].flatMap((name) => [name, `${name}.0`]);
+
+    return {
+      beforeFiles: sessionCookies.map((key) => ({
+        source: "/",
+        has: [{ type: "cookie" as const, key }],
+        destination: "/signed-in-home",
+      })),
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   images: {
     dangerouslyAllowLocalIP: true,
     remotePatterns: [

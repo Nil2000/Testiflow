@@ -40,5 +40,6 @@ export default auth((req) => {
 });
 
 export const config = {
-  matcher: ["/((?!.+\\.[\\w]+$|_next).*)", "/(api|trpc)(.*)", "/"],
+  // "/" is left out so the static home page does not wait on a session lookup.
+  matcher: ["/((?!.+\\.[\\w]+$|_next).+)", "/(api|trpc)(.*)"],
 };
