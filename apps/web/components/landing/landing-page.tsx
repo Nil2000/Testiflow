@@ -8,6 +8,7 @@ import HowItWorks from "./how-it-works";
 import { FinalCta, LandingFooter } from "./landing-footer";
 import LandingNav from "./landing-nav";
 import Pricing from "./pricing";
+import StructuredData from "./structured-data";
 import WallShowcase from "./wall-showcase";
 
 export default function LandingPage({ session }: { session: Session | null }) {
@@ -17,6 +18,7 @@ export default function LandingPage({ session }: { session: Session | null }) {
     <div
       className={`${landingFont.variable} landing-theme min-h-screen bg-background font-geist text-foreground`}
     >
+      <StructuredData />
       <a
         href="#main"
         className="sr-only z-50 rounded-md bg-secondary px-4 py-3 text-secondary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-3"

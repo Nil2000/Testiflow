@@ -1,16 +1,6 @@
 import LandingPage from "@/components/landing/landing-page";
 import { auth } from "@/lib/auth";
-import {
-  FALLBACK_IMAGE,
-  getMetadataBase,
-  SITE_DESCRIPTION,
-  SITE_NAME,
-} from "@/lib/opengraph";
-import {
-  PLAN_DISPLAY_NAMES,
-  PLAN_PRICES,
-  PlanType,
-} from "@/lib/subscription";
+import { FALLBACK_IMAGE, SITE_NAME } from "@/lib/opengraph";
 import type { Metadata } from "next";
 
 const title = "TestiFlow: Collect and showcase text and video testimonials";
@@ -38,33 +28,7 @@ export const metadata: Metadata = {
   },
 };
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  name: SITE_NAME,
-  description: SITE_DESCRIPTION,
-  url: getMetadataBase().origin,
-  applicationCategory: "BusinessApplication",
-  operatingSystem: "Web",
-  offers: Object.values(PlanType).map((plan) => ({
-    "@type": "Offer",
-    name: PLAN_DISPLAY_NAMES[plan],
-    price: plan === PlanType.FREE ? "0" : PLAN_PRICES[plan].replace("$", ""),
-    priceCurrency: "USD",
-  })),
-};
-
 export default async function Home() {
   const session = await auth();
-  return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
-        }}
-      />
-      <LandingPage session={session} />
-    </>
-  );
+  return <LandingPage session={session} />;
 }
