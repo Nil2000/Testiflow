@@ -76,6 +76,7 @@ export default {
         serif: ["var(--font-dm-serif)", "serif"],
         mono: ["var(--font-mono)"],
         display: ["var(--font-dm-serif)", "serif"],
+        landing: ["var(--font-landing)", "ui-sans-serif", "sans-serif"],
         dm_serif: ["var(--font-dm-serif)", "serif"],
         poppins: ["var(--font-poppins)", "ui-sans-serif", "sans-serif"],
         geist: ["var(--font-geist-sans)", "ui-sans-serif", "sans-serif"],
@@ -85,7 +86,29 @@ export default {
         square: "square",
         roman: "upper-roman",
       },
+      transitionTimingFunction: {
+        smooth: "cubic-bezier(0.22, 1, 0.36, 1)",
+      },
       keyframes: {
+        "landing-in": {
+          from: {
+            opacity: "0",
+            transform: "translateY(12px)",
+            filter: "blur(4px)",
+          },
+        },
+        "landing-swap": {
+          from: {
+            opacity: "0",
+            transform: "translateY(8px)",
+            filter: "blur(3px)",
+          },
+        },
+        "landing-fade": {
+          from: {
+            opacity: "0",
+          },
+        },
         "accordion-down": {
           from: {
             height: "0",
@@ -134,6 +157,13 @@ export default {
         "accordion-up": "accordion-up 0.2s ease-out",
         marquee: "marquee var(--duration) infinite linear",
         "marquee-vertical": "marquee-vertical var(--duration) linear infinite",
+        // Backwards fill only, so no filter or transform is left behind.
+        // The delay lives in the shorthand, which would reset a separate one.
+        "landing-in":
+          "landing-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) var(--enter-delay, 0s) backwards",
+        "landing-swap":
+          "landing-swap 0.25s cubic-bezier(0.22, 1, 0.36, 1) backwards",
+        "landing-fade": "landing-fade 0.25s ease-out backwards",
         "wol-enter": "wol-enter 0.5s ease-out both",
       },
     },

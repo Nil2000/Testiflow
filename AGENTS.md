@@ -99,7 +99,7 @@ Defined in `apps/web/lib/subscription.ts` — `FREE`, `TRIAL`, `STARTER`, `PROFE
 | Route | Purpose |
 |-------|---------|
 | `/` | Landing page |
-| `/auth/signin`, `/auth/signup` | Auth flows |
+| `/auth/signin` | Google sign-in; the first sign-in creates the account |
 | `/{spaceName}` | Public testimonial collection form |
 | `/{spaceName}/wall-of-love` | Published testimonial wall |
 | `/{spaceName}/testimonial/[testimonialId]` | Single public testimonial view |

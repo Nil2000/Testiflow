@@ -1,15 +1,9 @@
 "use client";
 
-import { useReducedMotion, motion } from "motion/react";
 import type { ReactNode } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { useIsClient } from "@/hooks/useIsClient";
-
-export const motionEase = [0.2, 0.8, 0.2, 1] as const;
-export const motionOffset = 12;
-export const motionDuration = 0.45;
-export const motionViewport = { once: true, margin: "-80px" } as const;
-
-type Hidden = { opacity?: number; y?: number; scale?: number };
+import { ENTER_SECONDS, FADE_SECONDS, SMOOTH_OUT } from "@/lib/motion";
 
 // False during SSR and hydration so the first paint matches, then true when
 // the user prefers reduced motion.
@@ -19,35 +13,38 @@ export function useMotionReduced() {
   return ready && prefers;
 }
 
-export function enterMotion(reduce: boolean, delay = 0, hidden: Hidden = {}) {
-  const scale = hidden.scale;
-  const shown = scale == null ? { opacity: 1, y: 0 } : { opacity: 1, scale: 1 };
-  if (reduce) {
-    return { initial: false as const, animate: shown, transition: { duration: 0 } };
-  }
-
-  return {
-    initial: {
-      opacity: hidden.opacity ?? 0,
-      ...(scale == null ? { y: hidden.y ?? motionOffset } : { scale }),
-    },
-    whileInView: shown,
-    viewport: motionViewport,
-    transition: { duration: motionDuration, delay, ease: motionEase },
-  };
-}
-
 type Props = {
   children: ReactNode;
+  /** Seconds. Use steps of 0.1 for items that enter together. */
   delay?: number;
   className?: string;
 };
 
+/** Enters once, when scrolled into view. Reduced motion gets a plain fade. */
 export default function Reveal({ children, delay = 0, className }: Props) {
   const reduce = useMotionReduced();
 
   return (
-    <motion.div className={className} {...enterMotion(reduce, delay)}>
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y: 12, filter: "blur(4px)" }}
+      whileInView={{
+        opacity: 1,
+        y: 0,
+        filter: "blur(0px)",
+        // A leftover filter would keep the element on its own layer.
+        transitionEnd: { filter: "none" },
+      }}
+      viewport={{ once: true, margin: "-80px" }}
+      transition={
+        reduce
+          ? {
+              duration: 0,
+              opacity: { duration: FADE_SECONDS, ease: "easeOut" },
+            }
+          : { duration: ENTER_SECONDS, delay, ease: SMOOTH_OUT }
+      }
+    >
       {children}
     </motion.div>
   );

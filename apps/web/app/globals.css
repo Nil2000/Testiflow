@@ -198,3 +198,53 @@ body {
     scroll-behavior: smooth;
   }
 }
+
+/* Marketing homepage palette, light and dark. Scoped so the app keeps its own. */
+@layer base {
+  .landing-theme {
+    color-scheme: light;
+    --background: 0 0% 100%;
+    --foreground: 171 24% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 171 24% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 171 24% 10%;
+    --primary: 21 100% 65%;
+    --primary-foreground: 171 40% 8%;
+    --secondary: 174 54% 15%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 156 18% 95%;
+    --muted-foreground: 171 9% 34%;
+    --accent: 22 100% 91%;
+    --accent-foreground: 171 24% 10%;
+    --border: 160 13% 87%;
+    --input: 160 10% 78%;
+    --ring: 174 54% 24%;
+  }
+  /* Elevation goes background, muted, card: raised surfaces get lighter. */
+  .dark .landing-theme {
+    color-scheme: dark;
+    --background: 172 32% 6%;
+    --foreground: 150 16% 93%;
+    --card: 172 24% 12%;
+    --card-foreground: 150 16% 93%;
+    --popover: 172 24% 12%;
+    --popover-foreground: 150 16% 93%;
+    --primary: 21 100% 65%;
+    --primary-foreground: 171 40% 8%;
+    --secondary: 174 48% 18%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 172 27% 9%;
+    --muted-foreground: 160 8% 69%;
+    --accent: 20 38% 17%;
+    --accent-foreground: 22 90% 88%;
+    --border: 172 14% 20%;
+    --input: 172 11% 32%;
+    --ring: 21 100% 65%;
+  }
+  /* Teal panels inside the homepage need a focus ring that shows up on them. */
+  .landing-dark,
+  .dark .landing-dark {
+    --ring: 0 0% 100%;
+  }
+}

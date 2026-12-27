@@ -10,15 +10,15 @@ export function GET() {
           width: "100%",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "center",
-          backgroundColor: "#0f172a",
-          color: "#f8fafc",
-          padding: "80px",
+          justifyContent: "space-between",
+          backgroundColor: "#ff8a4c",
+          color: "#0c1d1a",
+          padding: "72px",
         }}
       >
-        <div style={{ fontSize: 72 }}>{SITE_NAME}</div>
-        <div style={{ fontSize: 32, marginTop: 24, color: "#cbd5e1" }}>
-          Collect, manage, and showcase testimonials.
+        <div style={{ fontSize: 40 }}>{SITE_NAME}</div>
+        <div style={{ fontSize: 84, lineHeight: 1.05, letterSpacing: "-0.03em" }}>
+          Collect, manage, and showcase customer testimonials.
         </div>
       </div>
     ),
