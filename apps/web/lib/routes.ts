@@ -1,7 +1,7 @@
 /**
  * Route access model:
  * - Public routes: no session required
- * - Auth routes: sign-in/up flows; redirect to dashboard when already signed in
+ * - Auth routes: sign-in flow; redirect to dashboard when already signed in
  * - Private routes: session required (pages and most API routes)
  */
 
@@ -12,7 +12,6 @@ export const authPrefix = "/api/auth";
 /** Exact paths for auth pages (also matched by prefix below). */
 export const authRoutes = [
   "/auth/signin",
-  "/auth/signup",
   "/auth/error",
   "/auth/reset",
   "/auth/reset-password",
