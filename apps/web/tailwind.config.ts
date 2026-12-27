@@ -76,6 +76,7 @@ export default {
         serif: ["var(--font-dm-serif)", "serif"],
         mono: ["var(--font-mono)"],
         display: ["var(--font-dm-serif)", "serif"],
+        landing: ["var(--font-landing)", "ui-sans-serif", "sans-serif"],
         dm_serif: ["var(--font-dm-serif)", "serif"],
         poppins: ["var(--font-poppins)", "ui-sans-serif", "sans-serif"],
         geist: ["var(--font-geist-sans)", "ui-sans-serif", "sans-serif"],

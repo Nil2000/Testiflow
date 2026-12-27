@@ -16,7 +16,7 @@ export function getMetadataBase() {
   return new URL(process.env.NEXT_PUBLIC_BASE_URL ?? "http://localhost:3000");
 }
 
-const fallbackImage = {
+export const FALLBACK_IMAGE = {
   url: FALLBACK_OG_IMAGE,
   width: OG_WIDTH,
   height: OG_HEIGHT,
@@ -48,7 +48,7 @@ export const siteMetadata: Metadata = {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     url: "/",
-    images: [fallbackImage],
+    images: [FALLBACK_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
@@ -73,7 +73,7 @@ function ogImage(url: string | null | undefined) {
 
 function pageImages(url: string | null | undefined, alt: string) {
   const resolved = ogImage(url);
-  if (resolved === FALLBACK_OG_IMAGE) return [fallbackImage];
+  if (resolved === FALLBACK_OG_IMAGE) return [FALLBACK_IMAGE];
   return [{ url: resolved, alt }];
 }
 
