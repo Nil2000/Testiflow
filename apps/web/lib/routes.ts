@@ -46,6 +46,8 @@ export const reservedPathSegments = new Set([
   "404",
   "_next",
   "og",
+  "privacy",
+  "terms",
 ]);
 
 export function isAuthRoute(pathname: string): boolean {
