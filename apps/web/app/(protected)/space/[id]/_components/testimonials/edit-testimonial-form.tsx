@@ -108,11 +108,8 @@ export default function TestimonialEditFormView() {
   const uploadFile = async (file: File, spaceName: string) => {
     return uploadFileToBucket({
       file: file,
-      key: `space/${spaceName}/space-logo/${createId() + createId()}.${
-        file.type.split("/")[1]
-      }`,
-      mimeType: file.type,
-      size: file.size,
+      spaceName,
+      folder: "space-logo",
       validation: {
         type: "space-owner-by-name",
         spaceName,

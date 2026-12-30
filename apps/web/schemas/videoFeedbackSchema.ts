@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 const videoFeedbackSchema = z.object({
-  videoUrl: z.string().url("Invalid URL").nonempty("Video URL is required"),
   name: z.string().nonempty("Name is required"),
   email: z.string().email("Invalid email").nonempty("Email is required"),
   rating: z

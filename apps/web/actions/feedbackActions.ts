@@ -1,8 +1,12 @@
 "use server";
 
 import { db } from "@repo/db";
-import { FeedbackType } from "@repo/db/enums";
+import { CollectionType, FeedbackType } from "@repo/db/enums";
 import { sendMessageToQueue } from "@/lib/queue/sendMessage";
+import {
+  deleteStoredVideo,
+  publishPendingVideo,
+} from "@/lib/storage/videoStorage";
 import feedbackSchema, { Feedback } from "@/schemas/feedbackSchema";
 import videoFeedbackSchema, {
   VideoFeedback,
@@ -39,7 +43,7 @@ export const submitTextFeedback = async (
   try {
     const feedback = await db.feedback.create({
       data: {
-        ...values,
+        ...validateFields.data,
         feedbackType,
         space: {
           connect: {
@@ -128,6 +132,7 @@ export const toggleWallOfLove = async (
 
 export const submitVideoFeedback = async (
   spaceId: string,
+  uploadKey: string,
   values: VideoFeedback,
 ) => {
   const validateFields = videoFeedbackSchema.safeParse(values);
@@ -145,10 +150,23 @@ export const submitVideoFeedback = async (
 
   const { space, planLimits } = spaceCheck;
 
+  if (space.collectionType === CollectionType.TEXT) {
+    return { error: "This space doesn't accept video testimonials" };
+  }
+
+  let publishedKey: string | null = null;
+
   try {
+    const video = await publishPendingVideo(space.id, String(uploadKey));
+    if ("error" in video) {
+      return { error: video.error };
+    }
+    publishedKey = video.key;
+
     const feedback = await db.feedback.create({
       data: {
-        ...values,
+        ...validateFields.data,
+        videoUrl: video.url,
         feedbackType: FeedbackType.VIDEO,
         space: {
           connect: {
@@ -158,10 +176,14 @@ export const submitVideoFeedback = async (
       },
     });
 
+    publishedKey = null;
+    await deleteStoredVideo(uploadKey);
+
     const spamOn = space.isSpamEnabled && planLimits.aiSpamDetection;
     const sentimentOn =
       space.isSentimentEnabled && planLimits.aiSentimentAnalysis;
 
+    let isQueued = false;
     if (sentimentOn || spamOn) {
       const response = await sendMessageToQueue(
         JSON.stringify({
@@ -176,12 +198,12 @@ export const submitVideoFeedback = async (
         }),
       );
 
-      if (response.error) {
-        return {
-          error: response.error,
-        };
-      }
-    } else {
+      isQueued = !response.error;
+    }
+
+    // The testimonial is already saved, so a queue failure only skips analysis.
+    // Returning an error here would make the customer submit it twice.
+    if (!isQueued) {
       await db.feedback.update({
         where: { id: feedback.id },
         data: {
@@ -196,6 +218,9 @@ export const submitVideoFeedback = async (
     };
   } catch (error) {
     console.error("VIDEO_FEEDBACK_SUBMISSION_ERROR", error);
+    if (publishedKey) {
+      await deleteStoredVideo(publishedKey);
+    }
     return {
       error: "Failed to submit feedback",
     };

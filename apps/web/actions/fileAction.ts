@@ -1,14 +1,21 @@
 "use server";
 
+import { createId } from "@paralleldrive/cuid2";
+import { CollectionType } from "@repo/db/enums";
 import {
+  assertPublishedSpace,
   assertPublishedSpaceByName,
   assertSpaceOwnership,
   assertSpaceOwnershipByName,
   requireAuth,
 } from "@/lib/auth-guards";
+import { UPLOAD_VIDEO_MAX_SIZE } from "@/lib/constants";
+import { isRateLimited } from "@/lib/rate-limit";
 import { withRetry } from "@/lib/retry";
 import { initClient } from "@/lib/storage/initClient";
 import { parseS3PublicBaseUrl } from "@/lib/storage/parseS3publicBaseUrl";
+import { createPendingVideoUpload } from "@/lib/storage/videoStorage";
+import { normalizeVideoType } from "@/lib/video-upload";
 
 type UploadValidation =
   | { type: "auth-only" }
@@ -18,9 +25,8 @@ type UploadValidation =
 
 type UploadFileToBucketProps = {
   file: File;
-  key: string;
-  mimeType: string;
-  size: number;
+  spaceName: string;
+  folder: "profilePicUrl" | "space-logo";
   validation?: UploadValidation;
 };
 
@@ -58,15 +64,21 @@ async function assertUploadAllowed(validation: UploadValidation) {
 
 export const uploadFileToBucket = async ({
   file,
-  key,
-  mimeType,
-  size,
+  spaceName,
+  folder,
   validation = { type: "auth-only" },
 }: UploadFileToBucketProps) => {
   const access = await assertUploadAllowed(validation);
   if ("error" in access) {
     return { error: access.error };
   }
+
+  const imageType = /^image\/([a-z0-9.+-]+)$/.exec(file.type)?.[1];
+  if (!imageType || !["profilePicUrl", "space-logo"].includes(folder)) {
+    return { error: "Only image files can be uploaded" };
+  }
+  // Generated here so a caller can't choose a key and overwrite another file.
+  const key = `space/${encodeURIComponent(spaceName)}/${folder}/${createId()}${createId()}.${imageType}`;
 
   const s3client = initClient();
 
@@ -81,9 +93,9 @@ export const uploadFileToBucket = async ({
           process.env.S3_BUCKET!,
           "public/" + key,
           filebuffer,
-          size,
+          filebuffer.length,
           {
-            "Content-Type": mimeType,
+            "Content-Type": file.type,
             "Cache-Control": "public, max-age=86400",
           },
         ),
@@ -98,6 +110,51 @@ export const uploadFileToBucket = async ({
     return {
       error,
     };
+  }
+};
+
+const VIDEO_UPLOADS_PER_HOUR = 20;
+
+export const createVideoUploadUrl = async (
+  spaceId: string,
+  mimeType: string,
+  size: number,
+) => {
+  const contentType = normalizeVideoType(String(mimeType));
+  if (!contentType) {
+    return { error: "Please use an MP4, MOV or WebM video" };
+  }
+  if (!Number.isInteger(size) || size <= 0) {
+    return { error: "This video is empty" };
+  }
+  if (size > UPLOAD_VIDEO_MAX_SIZE) {
+    return {
+      error: `Videos can be up to ${UPLOAD_VIDEO_MAX_SIZE / (1024 * 1024)} MB`,
+    };
+  }
+
+  const spaceCheck = await assertPublishedSpace(spaceId);
+  if ("error" in spaceCheck) {
+    return { error: spaceCheck.error };
+  }
+  if (spaceCheck.space.collectionType === CollectionType.TEXT) {
+    return { error: "This space doesn't accept video testimonials" };
+  }
+
+  if (await isRateLimited("video-upload", VIDEO_UPLOADS_PER_HOUR, 60 * 60)) {
+    return { error: "Too many uploads. Please try again in an hour." };
+  }
+
+  try {
+    const { key, uploadUrl } = await createPendingVideoUpload(
+      spaceCheck.space.id,
+      contentType,
+      size,
+    );
+    return { key, uploadUrl, contentType };
+  } catch (error) {
+    console.error("CREATE_VIDEO_UPLOAD_URL_ERROR", error);
+    return { error: "Failed to start the video upload" };
   }
 };
 

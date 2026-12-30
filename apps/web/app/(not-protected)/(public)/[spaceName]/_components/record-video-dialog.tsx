@@ -5,8 +5,18 @@ import React from "react";
 import SelectWrapper from "./select-wrapper";
 import { Badge } from "@/components/ui/badge";
 import { Loader2 } from "lucide-react";
-import { UPLOAD_VIDEO_MAX_DURATION } from "@/lib/constants";
+import {
+  UPLOAD_VIDEO_MAX_DURATION,
+  UPLOAD_VIDEO_MAX_SIZE,
+} from "@/lib/constants";
 import { toast } from "sonner";
+
+// MP4 plays everywhere, but not every browser can record it.
+const RECORDING_TYPES = [
+  "video/mp4;codecs=avc1.42E028,mp4a.40.2",
+  "video/webm",
+  "video/mp4",
+];
 
 export default function REcordVideoDialogComponent({
   open,
@@ -53,20 +63,30 @@ export default function REcordVideoDialogComponent({
   };
 
   const setUpMediaRecorder = (stream: MediaStream) => {
-    mediaRecorderRef.current = new MediaRecorder(stream);
+    mediaRecorderRef.current = new MediaRecorder(stream, {
+      mimeType: RECORDING_TYPES.find((type) =>
+        MediaRecorder.isTypeSupported(type)
+      ),
+      // Keeps a full-length recording under the upload size limit.
+      videoBitsPerSecond: 2_000_000,
+      audioBitsPerSecond: 128_000,
+    });
   };
 
   const handleStopRecording = () => {
     if (mediaRecorderRef.current) {
-      mediaRecorderRef.current.stop();
-      mediaRecorderRef.current.onstop = () => {
+      const recorder = mediaRecorderRef.current;
+      recorder.stop();
+      recorder.onstop = () => {
         const blob = new Blob(recordedChunks, {
-          type: "video/x-matroska;codecs=avc1,opus",
+          type: recorder.mimeType,
         });
-        // const url = URL.createObjectURL(blob);
-        console.log(blob);
-        onSubmitFeedback(blob);
         setRecordedChunks([]);
+        if (blob.size > UPLOAD_VIDEO_MAX_SIZE) {
+          toast.error("This recording is too large. Please record a shorter one.");
+          return;
+        }
+        onSubmitFeedback(blob);
       };
       setRecording(false);
     }
