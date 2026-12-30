@@ -32,6 +32,7 @@ type Props = {
   retakeVideo: () => void;
   spaceName: string;
   spaceId: string;
+  collectStar: boolean;
   showThankYou: () => void;
 };
 
@@ -42,6 +43,7 @@ export default function SubmitVideoFeedbackDialog({
   retakeVideo,
   spaceName,
   spaceId,
+  collectStar,
   showThankYou,
 }: Props) {
   const playerRef = React.useRef<HTMLVideoElement>(null);
@@ -59,7 +61,7 @@ export default function SubmitVideoFeedbackDialog({
       videoUrl: "http://localhost:3000/logo.svg",
       name: "",
       email: "",
-      rating: 3,
+      rating: collectStar ? 3 : 0,
       permission: false,
       imageUrl: "",
       profileImageUrl: "",
@@ -276,21 +278,22 @@ export default function SubmitVideoFeedbackDialog({
                 {errors.profileImageUrl.message}
               </p>
             )}
-            <Controller
-              name="rating"
-              control={control}
-              render={({ field }) => (
-                <>
-                  <CollectStarVideoRatings field={field} />
-                  {errors.rating && (
-                    <p className="text-destructive text-xs">
-                      {errors.rating.message}
-                    </p>
-                  )}
-                </>
-              )}
-            />
-            {errors.rating && <span>{errors.rating.message}</span>}
+            {collectStar && (
+              <Controller
+                name="rating"
+                control={control}
+                render={({ field }) => (
+                  <>
+                    <CollectStarVideoRatings field={field} />
+                    {errors.rating && (
+                      <p className="text-destructive text-xs">
+                        {errors.rating.message}
+                      </p>
+                    )}
+                  </>
+                )}
+              />
+            )}
             <div className="flex gap-2">
               <Controller
                 name="permission"

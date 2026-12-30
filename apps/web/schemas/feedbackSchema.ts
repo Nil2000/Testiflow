@@ -4,9 +4,11 @@ const feedbackSchema = z.object({
   answer: z.string().min(30, "Answer should be at least 30 characters"),
   name: z.string().nonempty("Name is required"),
   email: z.string().email("Invalid email").nonempty("Email is required"),
+  // 0 means unrated: the space does not collect star ratings.
   rating: z
     .number()
-    .min(1, "Rating must be at least 1")
+    .int()
+    .min(0)
     .max(5, "Rating must be at most 5"),
   permission: z
     .boolean()

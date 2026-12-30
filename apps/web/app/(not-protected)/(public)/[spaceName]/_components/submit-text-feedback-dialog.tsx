@@ -49,7 +49,7 @@ export default function SubmitTextFeedbackDialog({
   } = useForm<Feedback>({
     resolver: zodResolver(feedbackSchema),
     defaultValues: {
-      rating: 3,
+      rating: space.collectStar ? 3 : 0,
       permission: false,
       answer: "",
       name: "",
@@ -263,20 +263,22 @@ export default function SubmitTextFeedbackDialog({
             </p>
           )}
 
-          <Controller
-            name="rating"
-            control={control}
-            render={({ field }) => (
-              <>
-                <CollectStarRatings field={field} />
-                {errors.rating && (
-                  <p className="text-destructive text-xs">
-                    {errors.rating.message}
-                  </p>
-                )}
-              </>
-            )}
-          />
+          {space.collectStar && (
+            <Controller
+              name="rating"
+              control={control}
+              render={({ field }) => (
+                <>
+                  <CollectStarRatings field={field} />
+                  {errors.rating && (
+                    <p className="text-destructive text-xs">
+                      {errors.rating.message}
+                    </p>
+                  )}
+                </>
+              )}
+            />
+          )}
           <div className="flex gap-2">
             <Controller
               name="permission"

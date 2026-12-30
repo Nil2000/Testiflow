@@ -36,10 +36,15 @@ export const submitTextFeedback = async (
 
   const { space, planLimits } = spaceCheck;
 
+  if (space.collectStar && values.rating === 0) {
+    return { error: "Rating is required" };
+  }
+
   try {
     const feedback = await db.feedback.create({
       data: {
         ...values,
+        rating: space.collectStar ? values.rating : 0,
         feedbackType,
         space: {
           connect: {
@@ -145,10 +150,15 @@ export const submitVideoFeedback = async (
 
   const { space, planLimits } = spaceCheck;
 
+  if (space.collectStar && values.rating === 0) {
+    return { error: "Rating is required" };
+  }
+
   try {
     const feedback = await db.feedback.create({
       data: {
         ...values,
+        rating: space.collectStar ? values.rating : 0,
         feedbackType: FeedbackType.VIDEO,
         space: {
           connect: {
