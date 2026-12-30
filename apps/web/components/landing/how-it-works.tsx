@@ -54,7 +54,7 @@ const STEPS = [
     summary: "Publish the good ones wherever a buyer is making up their mind.",
     points: [
       "Publish a Wall of Love as a grid, carousel, or marquee",
-      "Embed a single testimonial on another website",
+      "Embed the whole wall or a single testimonial on another website",
       "Share a page for one testimonial with a potential customer",
     ],
     Preview: ShowcasePreview,
