@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { z } from "zod";
-import { spaceSchema } from "@/schemas/spaceSchema";
+import { updateSpaceSchema } from "@/schemas/spaceSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import DragAndDropQuestions from "@/components/drag-and-drop-questions";
 import { Loader2, PlusCircle, XCircle } from "lucide-react";
@@ -52,10 +52,9 @@ export default function TestimonialEditFormView() {
     setValue,
     reset,
     formState: { errors, isDirty },
-  } = useForm<z.infer<typeof spaceSchema>>({
-    resolver: zodResolver(spaceSchema),
+  } = useForm<z.infer<typeof updateSpaceSchema>>({
+    resolver: zodResolver(updateSpaceSchema),
     defaultValues: {
-      spaceName: spaceInfo.name,
       headerTitle: spaceInfo.headerTitle,
       customMessage: spaceInfo.headerSubtitle,
       questionList: spaceInfo.questions,
@@ -120,7 +119,7 @@ export default function TestimonialEditFormView() {
     });
   };
 
-  const onSubmit = async (data: z.infer<typeof spaceSchema>) => {
+  const onSubmit = async (data: z.infer<typeof updateSpaceSchema>) => {
     if (!fileSelected) {
       // undefined (not "") so Prisma leaves an existing logo untouched and
       // spaces without one can still be saved.
@@ -183,28 +182,13 @@ export default function TestimonialEditFormView() {
 
         <div className="space-y-2">
           <Label htmlFor="spaceName">Space name</Label>
-          <Controller
-            name="spaceName"
-            control={control}
-            render={({ field }) => (
-              <>
-                <Input
-                  id="spaceName"
-                  placeholder="Space name"
-                  {...field}
-                  disabled
-                />
-                <p className="text-xs text-muted-foreground">
-                  The name is fixed after creation. Your public page lives at{" "}
-                  <span className="font-mono">
-                    {process.env.NEXT_PUBLIC_BASE_URL}/
-                    {field.value || "your-space-name"}
-                  </span>
-                </p>
-                <FieldError message={errors.spaceName?.message} />
-              </>
-            )}
-          />
+          <Input id="spaceName" value={spaceInfo.name} disabled />
+          <p className="text-xs text-muted-foreground">
+            The name is fixed after creation. Your public page lives at{" "}
+            <span className="font-mono">
+              {process.env.NEXT_PUBLIC_BASE_URL}/{spaceInfo.name}
+            </span>
+          </p>
         </div>
 
         <div className="space-y-2">
