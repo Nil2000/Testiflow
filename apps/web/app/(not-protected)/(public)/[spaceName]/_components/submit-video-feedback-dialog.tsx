@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { videoJSOptions } from "@/lib/constants";
 import { Loader2, Video, XCircle } from "lucide-react";
-import React, { useTransition } from "react";
+import React from "react";
 import VideoCustomComponent from "@/components/videojs-component";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -45,14 +45,15 @@ export default function SubmitVideoFeedbackDialog({
   showThankYou,
 }: Props) {
   const playerRef = React.useRef<HTMLVideoElement>(null);
-  const [isPending, startTransition] = useTransition();
   const [profilePicFile, setProfilePicFile] = React.useState<File | null>(null);
   const {
     control,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
     reset,
     setValue,
+    setError,
+    clearErrors,
   } = useForm<VideoFeedback>({
     resolver: zodResolver(videoFeedbackSchema),
     defaultValues: {
@@ -99,75 +100,77 @@ export default function SubmitVideoFeedbackDialog({
   };
 
   const onSubmit = async (data: VideoFeedback) => {
-    startTransition(async () => {
-      try {
-        if (!profilePicFile) {
-          data.profileImageUrl = "";
-        } else {
-          const fileUrl = await uploadFile(
-            profilePicFile,
-            spaceName,
-            "profilePicUrl"
-          );
-          if (!fileUrl) {
-            console.error("File upload failed");
-            return;
-          }
-          data.profileImageUrl = fileUrl.url;
-        }
-
-        if (Object.keys(errors).length === 0) {
-          if (!videoFileBlob) {
-            console.error("No video file found");
-            return;
-          }
-
-          const file = new File(
-            [videoFileBlob!],
-            `${createId()}feedback-video.mp4`,
-            {
-              type: "video/mp4",
-            }
-          );
-
-          const videoRes = await uploadFile(file, spaceName, "feedbackVideo");
-          if (videoRes?.error) {
-            console.error(videoRes.error);
-            return;
-          }
-
-          data.videoUrl = videoRes?.url || "";
-          const feedbackRes = await submitVideoFeedback(spaceId, data);
-
-          if (feedbackRes.error) {
-            console.error(feedbackRes.error);
-            return;
-          }
-
-          console.log(feedbackRes.message);
-          onClose();
-          reset();
-          showThankYou();
-        }
-      } catch (err) {
-        console.error(err);
+    try {
+      if (!videoFileBlob) {
+        setError("root", {
+          message: "We couldn't find your video. Please record or upload it again.",
+        });
+        return;
       }
-    });
+
+      data.profileImageUrl = "";
+      if (profilePicFile) {
+        const upload = await uploadFile(
+          profilePicFile,
+          spaceName,
+          "profilePicUrl"
+        );
+        if (!upload || "error" in upload) {
+          console.error("Profile picture upload failed", upload?.error);
+          setError("root", {
+            message:
+              "We couldn't upload your profile picture. Try again, or remove it and submit.",
+          });
+          return;
+        }
+        data.profileImageUrl = upload.url;
+      }
+
+      const file = new File(
+        [videoFileBlob],
+        `${createId()}feedback-video.mp4`,
+        {
+          type: "video/mp4",
+        }
+      );
+
+      const videoUpload = await uploadFile(file, spaceName, "feedbackVideo");
+      if (!videoUpload || "error" in videoUpload) {
+        console.error("Video upload failed", videoUpload?.error);
+        setError("root", {
+          message: "We couldn't upload your video. Please try submitting again.",
+        });
+        return;
+      }
+      data.videoUrl = videoUpload.url;
+
+      const res = await submitVideoFeedback(spaceId, data);
+      if (res.error) {
+        setError("root", { message: res.error });
+        return;
+      }
+    } catch (error) {
+      console.error(error);
+      setError("root", {
+        message: "Something went wrong. Please try submitting again.",
+      });
+      return;
+    }
+
+    onClose();
+    reset();
+    setProfilePicFile(null);
+    showThankYou();
   };
 
   return (
     <Dialog
       open={open}
-      onOpenChange={(isOpen) => {
+      onOpenChange={() => {
+        // Closing mid-submit would hide the result from the customer
+        if (isSubmitting) return;
+        clearErrors("root");
         onClose();
-        if (isOpen) {
-          reset();
-          setProfilePicFile(null);
-          const node = document.getElementById("file") as HTMLInputElement;
-          if (node) {
-            node.value = "";
-          }
-        }
       }}
     >
       <DialogContent className="font-sans max-h-[calc(100vh-2rem)] overflow-y-auto">
@@ -182,10 +185,7 @@ export default function SubmitVideoFeedbackDialog({
           <VideoCustomComponent options={options} onReady={handlePlayerReady} />
         </div>
         <form
-          onSubmit={(e) => {
-            handleSubmit(onSubmit)();
-            e.preventDefault();
-          }}
+          onSubmit={handleSubmit(onSubmit)}
           className="w-full"
         >
           <div className="flex flex-col gap-4">
@@ -252,6 +252,7 @@ export default function SubmitVideoFeedbackDialog({
                   )}
                   {profilePicFile && (
                     <Button
+                      type="button"
                       variant="outline"
                       onClick={() => {
                         setProfilePicFile(null);
@@ -324,8 +325,15 @@ export default function SubmitVideoFeedbackDialog({
               {errors.videoUrl.message}
             </p>
           )}
+          {errors.root && (
+            <p role="alert" className="text-destructive text-sm pt-2">
+              {errors.root.message}
+            </p>
+          )}
           <DialogFooter className="pt-4">
             <Button
+              type="button"
+              disabled={isSubmitting}
               onClick={() => {
                 onClose();
                 reset();
@@ -336,8 +344,8 @@ export default function SubmitVideoFeedbackDialog({
             >
               Retake
             </Button>
-            <Button className="w-full sm:w-24 me-2" type="submit">
-              {isPending ? <Loader2 className="animate-spin" /> : "Submit"}
+            <Button className="w-full sm:w-24 me-2" type="submit" disabled={isSubmitting}>
+              {isSubmitting ? <Loader2 className="animate-spin" /> : "Submit"}
             </Button>
           </DialogFooter>
         </form>
