@@ -29,7 +29,7 @@ const QUESTIONS = [
   {
     question: "Can I embed testimonials on my website?",
     answer:
-      "Yes. Every testimonial has an embed snippet you can paste into a site that accepts HTML. You can change its border, background, shadow, and text styles.",
+      "Yes. You can embed your whole Wall of Love or a single testimonial by pasting a snippet into a site that accepts HTML. Single testimonials also let you change the border, background, shadow, and text styles.",
   },
   {
     question: "Can I customize my Wall of Love?",

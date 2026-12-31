@@ -75,7 +75,7 @@ Use these terms consistently. **Do not rename** without a migration.
 | **CollectionType** | `TEXT`, `VIDEO`, or `TEXT_AND_VIDEO` — what the space accepts. |
 | **FeedbackType** | Type stored on each feedback record. |
 | **Published space** | `Space.isPublished === true` and `deletedAt === null`. Public routes require this. |
-| **Embed** | Single testimonial embed at `/embed/[feedbackId]`. |
+| **Embed** | Single testimonial embed at `/embed/[feedbackId]`, or the whole Wall of Love at `/embed/wall/[spaceName]`. |
 
 ### Key Prisma models
 
@@ -104,6 +104,7 @@ Defined in `apps/web/lib/subscription.ts` — `FREE`, `TRIAL`, `STARTER`, `PROFE
 | `/{spaceName}/wall-of-love` | Published testimonial wall |
 | `/{spaceName}/testimonial/[testimonialId]` | Single public testimonial view |
 | `/embed/[feedbackId]` | Embeddable single testimonial widget |
+| `/embed/wall/[spaceName]` | Embeddable Wall of Love (`?theme=light\|dark`); host pages resize it with `public/embed-wall.js` |
 
 `spaceName` must **not** match reserved segments in `apps/web/lib/routes.ts` (`dashboard`, `space`, `auth`, `api`, `embed`, etc.).
 

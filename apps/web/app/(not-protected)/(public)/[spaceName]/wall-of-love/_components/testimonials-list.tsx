@@ -42,11 +42,13 @@ export default function TestimonialsList({
             className={`flex flex-col gap-5 w-full ${columnWidthClass}`}
           >
             {column.map((testimonial) => (
-              <WallOfLoveCard
-                key={testimonial.id}
-                testimonial={testimonial}
-                styleOptions={styleOptions}
-              />
+              // Without this wrapper, h-full cards share the column's height and get cut off.
+              <div key={testimonial.id} className="shrink-0">
+                <WallOfLoveCard
+                  testimonial={testimonial}
+                  styleOptions={styleOptions}
+                />
+              </div>
             ))}
           </div>
         ))}

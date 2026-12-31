@@ -157,6 +157,7 @@ CI: path-filtered `ci_web`, `ci_processor`, and `ci_db` workflows (see `.github/
 | `/{spaceName}/wall-of-love` | Public | Published wall |
 | `/{spaceName}/testimonial/[testimonialId]` | Public | Single testimonial view |
 | `/embed/[feedbackId]` | Public | Single-testimonial embed |
+| `/embed/wall/[spaceName]` | Public | Wall of Love embed |
 
 ---
 
