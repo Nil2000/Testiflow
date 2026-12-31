@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { signIn } from "next-auth/react";
 import { toast } from "sonner";
 import AppLogo from "./app-logo";
+import LegalConsent from "./legal-consent";
 
 export default function SignInForm() {
   return (
@@ -75,9 +76,7 @@ export default function SignInForm() {
           </div>
         </div>
 
-        <p className="text-center text-sm text-muted-foreground">
-          By continuing, you agree to our Terms of Service and Privacy Policy
-        </p>
+        <LegalConsent action="continuing" />
       </CardContent>
     </Card>
   );

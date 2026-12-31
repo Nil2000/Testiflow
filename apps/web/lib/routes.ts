@@ -46,6 +46,8 @@ export const reservedPathSegments = new Set([
   "404",
   "_next",
   "og",
+  "privacy",
+  "terms",
 ]);
 
 export function isAuthRoute(pathname: string): boolean {
@@ -81,6 +83,16 @@ export function requiresAuthentication(pathname: string): boolean {
 
 export function isReservedSpaceSegment(segment: string): boolean {
   return reservedPathSegments.has(segment.toLowerCase());
+}
+
+/** Converts a typed space name to its public URL segment: "Café & Co" -> "cafe-co". */
+export function toSpaceSlug(name: string): string {
+  return name
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 }
 
 /** @deprecated Use `isPrivatePageRoute` — kept for any external imports */

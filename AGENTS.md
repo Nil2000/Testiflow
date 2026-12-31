@@ -67,7 +67,7 @@ Use these terms consistently. **Do not rename** without a migration.
 
 | Term | Meaning |
 |------|---------|
-| **Space** | A testimonial collection page owned by a user. Identified by `id` (cuid) and public slug `name` (URL segment). |
+| **Space** | A testimonial collection page owned by a user. Identified by `id` (cuid) and public slug `name` (URL segment, unique including soft-deleted spaces, set once by `toSpaceSlug` at creation). |
 | **Feedback** | A submitted testimonial (DB model `Feedback`). Often called "testimonial" in UI copy. |
 | **Wall of Love** | Public page showing approved testimonials (`addToWallOfLove: true`). Route: `/{spaceName}/wall-of-love`. |
 | **Question** | Prompt shown on the public collection form. Belongs to a Space. |
@@ -75,7 +75,7 @@ Use these terms consistently. **Do not rename** without a migration.
 | **CollectionType** | `TEXT`, `VIDEO`, or `TEXT_AND_VIDEO` — what the space accepts. |
 | **FeedbackType** | Type stored on each feedback record. |
 | **Published space** | `Space.isPublished === true` and `deletedAt === null`. Public routes require this. |
-| **Embed** | Single testimonial embed at `/embed/[feedbackId]`. |
+| **Embed** | Single testimonial embed at `/embed/[feedbackId]`, or the whole Wall of Love at `/embed/wall/[spaceName]`. |
 
 ### Key Prisma models
 
@@ -104,6 +104,7 @@ Defined in `apps/web/lib/subscription.ts` — `FREE`, `TRIAL`, `STARTER`, `PROFE
 | `/{spaceName}/wall-of-love` | Published testimonial wall |
 | `/{spaceName}/testimonial/[testimonialId]` | Single public testimonial view |
 | `/embed/[feedbackId]` | Embeddable single testimonial widget |
+| `/embed/wall/[spaceName]` | Embeddable Wall of Love (`?theme=light\|dark`); host pages resize it with `public/embed-wall.js` |
 
 `spaceName` must **not** match reserved segments in `apps/web/lib/routes.ts` (`dashboard`, `space`, `auth`, `api`, `embed`, etc.).
 
@@ -181,7 +182,9 @@ Located in `apps/web/actions/`:
 - MinIO client: `apps/web/lib/storage/initClient.ts`
 - Uploads go to `S3_BUCKET` under `public/{key}` prefix
 - Public URL built via `apps/web/lib/storage/parseS3publicBaseUrl.ts`
-- Server action: `uploadFileToBucket` in `apps/web/actions/fileAction.ts`
+- Images: `uploadFileToBucket` in `apps/web/actions/fileAction.ts` (server generates the key)
+- Videos: the browser PUTs straight to storage with a URL from `createVideoUploadUrl`, because Vercel rejects bodies over ~4.5 MB. Files land in `pending/{spaceId}/`; `submitVideoFeedback` checks them and copies them to `public/` (`apps/web/lib/storage/videoStorage.ts`)
+- Production storage is Cloudflare R2. It has no POST policy support, and needs the CORS and lifecycle rules in `README.md`
 
 ### Async feedback processing
 
@@ -232,7 +235,7 @@ Scripts load it via `dotenv-cli` (`dotenv -e .env -- …` at root, `dotenv -e ..
 | `APP_URL` | Yes (processor) | Web app base URL for callbacks |
 | `OPENROUTER_API_KEY` | Yes (if analysis enabled) | AI provider |
 | `NEXT_PUBLIC_POSTHOG_*`, `POSTHOG_*` | No | Analytics |
-| `NEXT_PUBLIC_UPLOAD_VIDEO_MAX_SIZE` | No | MB, default 5 |
+| `NEXT_PUBLIC_UPLOAD_VIDEO_MAX_SIZE` | No | MB, default 100 |
 | `NEXT_PUBLIC_UPLOAD_VIDEO_MAX_DURATION` | No | Minutes, default 5 |
 
 ---

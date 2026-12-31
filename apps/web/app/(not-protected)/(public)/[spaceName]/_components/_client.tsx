@@ -135,6 +135,7 @@ export default function PublicSpaceView({ space }: PublicSpaceViewProps) {
         }}
         spaceName={space.name}
         spaceId={space.id}
+        collectStar={space.collectStar}
         showThankYou={showThanks}
       />
     </>

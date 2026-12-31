@@ -6,8 +6,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { UPLOAD_VIDEO_MAX_SIZE } from "@/lib/constants";
+import {
+  UPLOAD_VIDEO_MAX_DURATION,
+  UPLOAD_VIDEO_MAX_SIZE,
+} from "@/lib/constants";
+import { getVideoDuration, normalizeVideoType } from "@/lib/video-upload";
 import React from "react";
+import { toast } from "sonner";
 
 export default function UploadFileDialog({
   open,
@@ -41,23 +46,36 @@ export default function UploadFileDialog({
     fileInputRef.current?.click();
   };
 
-  const handleSubmitFile = (file: Blob) => {
-    if (file) {
-      // const url = URL.createObjectURL(file);
+  const rejectFile = (message: string) => {
+    toast.error(message);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
 
-      if (file.size > UPLOAD_VIDEO_MAX_SIZE) {
-        // TODO: Show toast notification instead of alert
-        alert(
-          `File size exceeds the limit of ${
-            UPLOAD_VIDEO_MAX_SIZE / (1024 * 1024)
-          } MB`
-        );
-        fileInputRef.current!.value = ""; // Clear the file input
-        return;
-      }
-      onSubmitFeedback(file);
-      onClose();
+  const handleSubmitFile = async (file: Blob) => {
+    if (!normalizeVideoType(file.type)) {
+      rejectFile("Please choose an MP4, MOV or WebM video.");
+      return;
     }
+    if (file.size > UPLOAD_VIDEO_MAX_SIZE) {
+      rejectFile(
+        `This video is too large. The limit is ${
+          UPLOAD_VIDEO_MAX_SIZE / (1024 * 1024)
+        } MB.`
+      );
+      return;
+    }
+    const duration = await getVideoDuration(file);
+    // Allow a second, since recordings often run slightly past the limit.
+    if (duration !== null && duration > UPLOAD_VIDEO_MAX_DURATION + 1) {
+      rejectFile(
+        `This video is too long. The limit is ${
+          UPLOAD_VIDEO_MAX_DURATION / 60
+        } minutes.`
+      );
+      return;
+    }
+    onSubmitFeedback(file);
+    onClose();
   };
 
   return (
@@ -77,7 +95,7 @@ export default function UploadFileDialog({
           </p>
           <input
             type="file"
-            accept="video/*"
+            accept="video/mp4,video/quicktime,video/webm,video/x-m4v"
             onChange={handleFileChange}
             className="hidden"
             id="file-upload"

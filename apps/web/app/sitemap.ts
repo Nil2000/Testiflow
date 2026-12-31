@@ -2,5 +2,6 @@ import type { MetadataRoute } from "next";
 import { getMetadataBase } from "@/lib/opengraph";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: getMetadataBase().origin }];
+  const { origin } = getMetadataBase();
+  return ["", "/privacy", "/terms"].map((path) => ({ url: `${origin}${path}` }));
 }

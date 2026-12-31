@@ -1,3 +1,4 @@
+import LegalConsent from "@/components/legal-consent";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -12,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Loader2, XCircle } from "lucide-react";
-import React, { useTransition } from "react";
+import React from "react";
 import CollectStarRatings from "./collect-start-rating";
 import { Controller, useForm } from "react-hook-form";
 import { Feedback } from "@/schemas/feedbackSchema";
@@ -21,7 +22,6 @@ import feedbackSchema from "@/schemas/feedbackSchema";
 import { submitTextFeedback } from "@/actions/feedbackActions";
 import { FeedbackType } from "@repo/db/enums";
 import { uploadFileToBucket } from "@/actions/fileAction";
-import { createId } from "@paralleldrive/cuid2";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Question, SpaceResponse } from "@/lib/types";
 
@@ -38,18 +38,18 @@ export default function SubmitTextFeedbackDialog({
   open,
   onOpenChange,
 }: Props) {
-  const [isPending, startTransition] = useTransition();
   const [isFileSelected, setFileSelected] = React.useState<File | null>(null);
   const {
     control,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
     reset,
     setValue,
+    setError,
   } = useForm<Feedback>({
     resolver: zodResolver(feedbackSchema),
     defaultValues: {
-      rating: 3,
+      rating: space.collectStar ? 3 : 0,
       permission: false,
       answer: "",
       name: "",
@@ -64,65 +64,66 @@ export default function SubmitTextFeedbackDialog({
     console.log(file);
     const url = await uploadFileToBucket({
       file: file,
-      key: `space/${spaceName}/profilePicUrl/${createId() + createId()}.${
-        file.type.split("/")[1]
-      }`,
-      mimeType: file.type,
-      size: file.size,
+      spaceName,
+      folder: "profilePicUrl",
       validation: { type: "public-space", spaceName },
     });
     return url;
   };
 
+  const clearForm = () => {
+    reset();
+    setFileSelected(null);
+    const node = document.getElementById("file") as HTMLInputElement;
+    if (node) {
+      node.value = "";
+    }
+  };
+
   const onSubmit = async (data: Feedback) => {
-    if (!isFileSelected) {
+    try {
       data.profileImageUrl = "";
-    } else {
-      const fileUrl = await uploadFile(isFileSelected, space.name);
-      if (!fileUrl) {
-        console.error("File upload failed");
+      if (isFileSelected) {
+        const upload = await uploadFile(isFileSelected, space.name);
+        if (!upload || "error" in upload) {
+          console.error("File upload failed", upload?.error);
+          setError("root", {
+            message:
+              "We couldn't upload your profile picture. Try again, or remove it and submit.",
+          });
+          return;
+        }
+        data.profileImageUrl = upload.url;
+      }
+      // Clear imageUrl as it's not used for profile images
+      data.imageUrl = "";
+
+      const res = await submitTextFeedback(space.id, data, FeedbackType.TEXT);
+      if (res.error) {
+        setError("root", { message: res.error });
         return;
       }
-      data.profileImageUrl = fileUrl.url;
-    }
-    // Clear imageUrl as it's not used for profile images
-    data.imageUrl = "";
-
-    if (Object.keys(errors).length === 0) {
-      startTransition(() => {
-        submitTextFeedback(space.id, data, FeedbackType.TEXT)
-          .then((res) => {
-            if (res.error) {
-              console.error(res.error);
-              return;
-            }
-            console.log(res.message);
-          })
-          .finally(() => {
-            onOpenChange(false);
-            reset();
-            setFileSelected(null);
-            const node = document.getElementById("file") as HTMLInputElement;
-            if (node) {
-              node.value = "";
-            }
-            showThankYou();
-          });
+    } catch (error) {
+      console.error(error);
+      setError("root", {
+        message: "Something went wrong. Please try submitting again.",
       });
+      return;
     }
+
+    onOpenChange(false);
+    clearForm();
+    showThankYou();
   };
 
   return (
     <Dialog
       open={open}
       onOpenChange={(isOpen) => {
+        // Closing mid-submit would discard the text before we know it was saved
+        if (isSubmitting) return;
         onOpenChange(isOpen);
-        reset();
-        setFileSelected(null);
-        const node = document.getElementById("file") as HTMLInputElement;
-        if (node) {
-          node.value = "";
-        }
+        clearForm();
       }}
     >
       {/* <DialogTrigger asChild>
@@ -154,10 +155,7 @@ export default function SubmitTextFeedbackDialog({
         </ul>
         <form
           className="space-y-2"
-          onSubmit={(e) => {
-            handleSubmit(onSubmit)();
-            e.preventDefault();
-          }}
+          onSubmit={handleSubmit(onSubmit)}
         >
           <Controller
             name="answer"
@@ -238,6 +236,7 @@ export default function SubmitTextFeedbackDialog({
                 )}
                 {isFileSelected && (
                   <Button
+                    type="button"
                     variant="outline"
                     onClick={() => {
                       setFileSelected(null);
@@ -263,20 +262,22 @@ export default function SubmitTextFeedbackDialog({
             </p>
           )}
 
-          <Controller
-            name="rating"
-            control={control}
-            render={({ field }) => (
-              <>
-                <CollectStarRatings field={field} />
-                {errors.rating && (
-                  <p className="text-destructive text-xs">
-                    {errors.rating.message}
-                  </p>
-                )}
-              </>
-            )}
-          />
+          {space.collectStar && (
+            <Controller
+              name="rating"
+              control={control}
+              render={({ field }) => (
+                <>
+                  <CollectStarRatings field={field} />
+                  {errors.rating && (
+                    <p className="text-destructive text-xs">
+                      {errors.rating.message}
+                    </p>
+                  )}
+                </>
+              )}
+            />
+          )}
           <div className="flex gap-2">
             <Controller
               name="permission"
@@ -304,13 +305,19 @@ export default function SubmitTextFeedbackDialog({
               )}
             />
           </div>
+          {errors.root && (
+            <p role="alert" className="text-destructive text-sm">
+              {errors.root.message}
+            </p>
+          )}
+          <LegalConsent action="submitting" />
           <DialogFooter>
             <Button
               className="mt-4 w-full sm:w-24"
               type="submit"
-              disabled={isPending}
+              disabled={isSubmitting}
             >
-              {isPending ? <Loader2 className="animate-spin" /> : "Submit"}
+              {isSubmitting ? <Loader2 className="animate-spin" /> : "Submit"}
             </Button>
           </DialogFooter>
         </form>

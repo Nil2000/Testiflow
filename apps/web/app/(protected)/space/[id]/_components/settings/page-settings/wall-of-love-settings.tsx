@@ -18,6 +18,7 @@ import { PlanType, PLAN_LIMITS } from "@/lib/subscription";
 import WallOfLoveLayoutPicker from "./wall-of-love-layout-picker";
 import WallOfLoveChromeOptions from "./wall-of-love-chrome-options";
 import WallOfLovePreview from "./wall-of-love-preview";
+import WallOfLoveEmbed from "./wall-of-love-embed";
 
 export default function WallOfLovePage() {
   const { spaceInfo, updateWallOfLoveSettings } = useSpaceStore();
@@ -149,6 +150,11 @@ export default function WallOfLovePage() {
           <WallOfLovePreview spaceId={spaceInfo.id} settings={draft} />
         </CardContent>
       </Card>
+
+      <WallOfLoveEmbed
+        spaceName={spaceInfo.name}
+        isPublished={Boolean(spaceInfo.isPublished)}
+      />
     </div>
   );
 }
