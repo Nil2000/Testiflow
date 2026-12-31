@@ -67,7 +67,7 @@ Use these terms consistently. **Do not rename** without a migration.
 
 | Term | Meaning |
 |------|---------|
-| **Space** | A testimonial collection page owned by a user. Identified by `id` (cuid) and public slug `name` (URL segment). |
+| **Space** | A testimonial collection page owned by a user. Identified by `id` (cuid) and public slug `name` (URL segment, unique including soft-deleted spaces, set once by `toSpaceSlug` at creation). |
 | **Feedback** | A submitted testimonial (DB model `Feedback`). Often called "testimonial" in UI copy. |
 | **Wall of Love** | Public page showing approved testimonials (`addToWallOfLove: true`). Route: `/{spaceName}/wall-of-love`. |
 | **Question** | Prompt shown on the public collection form. Belongs to a Space. |

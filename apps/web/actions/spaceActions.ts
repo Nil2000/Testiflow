@@ -1,7 +1,12 @@
 "use server";
 import { cache } from "react";
 import { db } from "@repo/db";
-import { spaceSchema, thankyouSchema } from "@/schemas/spaceSchema";
+import { Prisma } from "@repo/db/client";
+import {
+  spaceSchema,
+  thankyouSchema,
+  updateSpaceSchema,
+} from "@/schemas/spaceSchema";
 import { wallOfLoveSchema } from "@/schemas/wallOfLoveSchema";
 import { checkUserAccess } from "@/lib/access-control";
 import {
@@ -115,6 +120,12 @@ export const createSpace = async (values: z.infer<typeof spaceSchema>) => {
       message: "Space created successfully",
     };
   } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      return { error: "That name is already taken. Please choose another." };
+    }
     return {
       error: error,
     };
@@ -123,7 +134,7 @@ export const createSpace = async (values: z.infer<typeof spaceSchema>) => {
 
 export const updateSpace = async (
   id: string,
-  values: z.infer<typeof spaceSchema>,
+  values: z.infer<typeof updateSpaceSchema>,
 ) => {
   const authResult = await requireAuth();
   if ("error" in authResult) {
@@ -135,14 +146,13 @@ export const updateSpace = async (
     return { error: ownership.error };
   }
 
-  const validateFields = spaceSchema.safeParse(values);
+  const validateFields = updateSpaceSchema.safeParse(values);
   if (validateFields.error) {
     return {
       error: "Invalid fields",
     };
   }
   const {
-    spaceName,
     headerTitle,
     customMessage,
     questionList,
@@ -156,7 +166,6 @@ export const updateSpace = async (
         id,
       },
       data: {
-        name: spaceName,
         headerTitle,
         headerSubtitle: customMessage,
         questions: {

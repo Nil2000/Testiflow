@@ -1,3 +1,4 @@
+import LegalConsent from "@/components/legal-consent";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -9,7 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { videoJSOptions } from "@/lib/constants";
 import { Loader2, Video, XCircle } from "lucide-react";
-import React, { useTransition } from "react";
+import React from "react";
 import VideoCustomComponent from "@/components/videojs-component";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -18,7 +19,6 @@ import videoFeedbackSchema, {
 } from "@/schemas/videoFeedbackSchema";
 import { createVideoUploadUrl, uploadFileToBucket } from "@/actions/fileAction";
 import { putFileToSignedUrl } from "@/lib/video-upload";
-import { toast } from "sonner";
 import { submitVideoFeedback } from "@/actions/feedbackActions";
 import { Input } from "@/components/ui/input";
 import CollectStarVideoRatings from "./collect-star-video";
@@ -46,15 +46,16 @@ export default function SubmitVideoFeedbackDialog({
   showThankYou,
 }: Props) {
   const playerRef = React.useRef<HTMLVideoElement>(null);
-  const [isPending, startTransition] = useTransition();
   const [uploadPercent, setUploadPercent] = React.useState<number | null>(null);
   const [profilePicFile, setProfilePicFile] = React.useState<File | null>(null);
   const {
     control,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
     reset,
     setValue,
+    setError,
+    clearErrors,
   } = useForm<VideoFeedback>({
     resolver: zodResolver(videoFeedbackSchema),
     defaultValues: {
@@ -81,97 +82,90 @@ export default function SubmitVideoFeedbackDialog({
     playerRef.current = player;
   };
 
-  const uploadProfilePic = async (file: File) => {
-    const result = await uploadFileToBucket({
-      file,
-      spaceName,
-      folder: "profilePicUrl",
-      validation: { type: "public-space", spaceName },
-    });
-    if (!result.url) {
-      console.error(result.error);
-      throw new Error("Profile picture upload failed");
-    }
-    return result.url;
-  };
-
   const onSubmit = async (data: VideoFeedback) => {
-    if (!videoFileBlob) {
-      toast.error("No video found. Please record or choose one again.");
-      return;
-    }
+    try {
+      if (!videoFileBlob) {
+        setError("root", {
+          message: "We couldn't find your video. Please record or upload it again.",
+        });
+        return;
+      }
 
-    startTransition(async () => {
-      try {
-        let profileImageUrl = "";
-        if (profilePicFile) {
-          try {
-            profileImageUrl = await uploadProfilePic(profilePicFile);
-          } catch (err) {
-            console.error(err);
-            toast.error(
-              "Your profile picture couldn't be uploaded. Try a smaller image or remove it."
-            );
-            return;
-          }
-        }
-
-        const upload = await createVideoUploadUrl(
-          spaceId,
-          videoFileBlob.type,
-          videoFileBlob.size
-        );
-        if (upload.error !== undefined) {
-          toast.error(upload.error);
+      data.profileImageUrl = "";
+      if (profilePicFile) {
+        const upload = await uploadFileToBucket({
+          file: profilePicFile,
+          spaceName,
+          folder: "profilePicUrl",
+          validation: { type: "public-space", spaceName },
+        });
+        if (!upload.url) {
+          console.error("Profile picture upload failed", upload.error);
+          setError("root", {
+            message:
+              "We couldn't upload your profile picture. Try again, or remove it and submit.",
+          });
           return;
         }
+        data.profileImageUrl = upload.url;
+      }
 
+      const videoUpload = await createVideoUploadUrl(
+        spaceId,
+        videoFileBlob.type,
+        videoFileBlob.size
+      );
+      if (videoUpload.error !== undefined) {
+        setError("root", { message: videoUpload.error });
+        return;
+      }
+
+      try {
         setUploadPercent(0);
         await putFileToSignedUrl(
-          upload.uploadUrl,
+          videoUpload.uploadUrl,
           videoFileBlob,
-          upload.contentType,
+          videoUpload.contentType,
           setUploadPercent
         );
-
-        const feedbackRes = await submitVideoFeedback(spaceId, upload.key, {
-          ...data,
-          profileImageUrl,
+      } catch (error) {
+        console.error(error);
+        setError("root", {
+          message:
+            "We couldn't upload your video. Check your connection and try submitting again.",
         });
-        if (feedbackRes.error) {
-          toast.error(feedbackRes.error);
-          return;
-        }
-
-        onClose();
-        reset();
-        setProfilePicFile(null);
-        showThankYou();
-      } catch (err) {
-        console.error(err);
-        toast.error(
-          "Your video couldn't be uploaded. Check your connection and try again."
-        );
-      } finally {
-        setUploadPercent(null);
+        return;
       }
-    });
+
+      const res = await submitVideoFeedback(spaceId, videoUpload.key, data);
+      if (res.error) {
+        setError("root", { message: res.error });
+        return;
+      }
+    } catch (error) {
+      console.error(error);
+      setError("root", {
+        message: "Something went wrong. Please try submitting again.",
+      });
+      return;
+    } finally {
+      setUploadPercent(null);
+    }
+
+    onClose();
+    reset();
+    setProfilePicFile(null);
+    showThankYou();
   };
 
   return (
     <Dialog
       open={open}
-      onOpenChange={(isOpen) => {
-        if (isPending) return;
+      onOpenChange={() => {
+        // Closing mid-submit would hide the result from the customer
+        if (isSubmitting) return;
+        clearErrors("root");
         onClose();
-        if (isOpen) {
-          reset();
-          setProfilePicFile(null);
-          const node = document.getElementById("file") as HTMLInputElement;
-          if (node) {
-            node.value = "";
-          }
-        }
       }}
     >
       <DialogContent className="font-sans max-h-[calc(100vh-2rem)] overflow-y-auto">
@@ -186,10 +180,7 @@ export default function SubmitVideoFeedbackDialog({
           <VideoCustomComponent options={options} onReady={handlePlayerReady} />
         </div>
         <form
-          onSubmit={(e) => {
-            handleSubmit(onSubmit)();
-            e.preventDefault();
-          }}
+          onSubmit={handleSubmit(onSubmit)}
           className="w-full"
         >
           <div className="flex flex-col gap-4">
@@ -256,6 +247,7 @@ export default function SubmitVideoFeedbackDialog({
                   )}
                   {profilePicFile && (
                     <Button
+                      type="button"
                       variant="outline"
                       onClick={() => {
                         setProfilePicFile(null);
@@ -323,9 +315,16 @@ export default function SubmitVideoFeedbackDialog({
               />
             </div>
           </div>
+          {errors.root && (
+            <p role="alert" className="text-destructive text-sm pt-2">
+              {errors.root.message}
+            </p>
+          )}
+          <LegalConsent action="submitting" />
           <DialogFooter className="pt-4">
             <Button
-              disabled={isPending}
+              type="button"
+              disabled={isSubmitting}
               onClick={() => {
                 onClose();
                 reset();
@@ -336,12 +335,8 @@ export default function SubmitVideoFeedbackDialog({
             >
               Retake
             </Button>
-            <Button
-              className="w-full sm:w-24 me-2"
-              type="submit"
-              disabled={isPending}
-            >
-              {isPending ? (
+            <Button className="w-full sm:w-24 me-2" type="submit" disabled={isSubmitting}>
+              {isSubmitting ? (
                 <>
                   <Loader2 className="animate-spin" />
                   {uploadPercent !== null && `${uploadPercent}%`}

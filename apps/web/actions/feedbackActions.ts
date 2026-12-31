@@ -57,6 +57,7 @@ export const submitTextFeedback = async (
     const sentimentOn =
       space.isSentimentEnabled && planLimits.aiSentimentAnalysis;
 
+    let queued = false;
     if (sentimentOn || spamOn) {
       const response = await sendMessageToQueue(
         JSON.stringify({
@@ -71,12 +72,12 @@ export const submitTextFeedback = async (
         }),
       );
 
-      if (response.error) {
-        return {
-          error: response.error,
-        };
-      }
-    } else {
+      // The testimonial is already saved, so a queue failure must not ask the
+      // customer to submit it again
+      queued = !response.error;
+    }
+
+    if (!queued) {
       await db.feedback.update({
         where: { id: feedback.id },
         data: {
@@ -183,7 +184,7 @@ export const submitVideoFeedback = async (
     const sentimentOn =
       space.isSentimentEnabled && planLimits.aiSentimentAnalysis;
 
-    let isQueued = false;
+    let queued = false;
     if (sentimentOn || spamOn) {
       const response = await sendMessageToQueue(
         JSON.stringify({
@@ -198,12 +199,12 @@ export const submitVideoFeedback = async (
         }),
       );
 
-      isQueued = !response.error;
+      // The testimonial is already saved, so a queue failure must not ask the
+      // customer to submit it again
+      queued = !response.error;
     }
 
-    // The testimonial is already saved, so a queue failure only skips analysis.
-    // Returning an error here would make the customer submit it twice.
-    if (!isQueued) {
+    if (!queued) {
       await db.feedback.update({
         where: { id: feedback.id },
         data: {
