@@ -179,6 +179,29 @@ Visitor submits feedback
 
 Uploads go to MinIO under `public/…`; public URLs are built from `S3_*` env vars.
 
+### Video uploads and Cloudflare R2
+
+Visitors upload videos directly from the browser to `pending/…` using a short-lived signed URL. On submit, the server checks the file and copies it to `public/…`.
+
+An R2 bucket needs two rules (bucket → **Settings**):
+
+1. **CORS policy**, with your own domain:
+
+   ```json
+   [
+     {
+       "AllowedOrigins": ["https://your-app-domain.com"],
+       "AllowedMethods": ["PUT"],
+       "AllowedHeaders": ["Content-Type"],
+       "MaxAgeSeconds": 3600
+     }
+   ]
+   ```
+
+2. **Object lifecycle rule**: delete objects with the prefix `pending/` after 1 day.
+
+Set `S3_PORT=443`, `S3_USE_SSL=true` and `S3_ENDPOINT=<account-id>.r2.cloudflarestorage.com`, without `https://`.
+
 ---
 
 ## Contributing notes

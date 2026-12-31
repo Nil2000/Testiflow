@@ -18,6 +18,7 @@ import { useForm, Controller } from "react-hook-form";
 import { dropDownOptionsTextVideo, sampleQuestions } from "@/lib/constants";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { spaceSchema } from "@/schemas/spaceSchema";
+import { toSpaceSlug } from "@/lib/routes";
 import { CollectionType } from "@repo/db/enums";
 import { z } from "zod";
 import { createSpace } from "@/actions/spaceActions";
@@ -94,11 +95,8 @@ export default function CreateSpaceForm({
       }
       const url = await uploadFileToBucket({
         file: file,
-        key: `space/${spaceName}/space-logo/${createId() + createId()}.${
-          file.type.split("/")[1]
-        }`,
-        mimeType: file.type,
-        size: file.size,
+        spaceName,
+        folder: "space-logo",
       });
       return url;
     } catch (error) {
@@ -160,7 +158,8 @@ export default function CreateSpaceForm({
                 <p className="text-xs text-muted-foreground">
                   Public URL:{" "}
                   <span className="font-mono text-foreground/70">
-                    testimonial.to/{field.value || "your-space-name"}
+                    testimonial.to/
+                    {toSpaceSlug(field.value) || "your-space-name"}
                   </span>
                 </p>
                 {errors.spaceName && (

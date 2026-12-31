@@ -40,6 +40,7 @@ export async function checkUserAccess(
     select: {
       ...planFieldsSelect,
       spaces: {
+        where: { deletedAt: null },
         select: {
           id: true,
         },
