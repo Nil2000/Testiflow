@@ -96,7 +96,7 @@ enum CollectionType {
 
 model Space {
   id                 String         @id @default(cuid())
-  name               String
+  name               String         @unique
   logo               String?
   headerTitle        String
   headerSubtitle     String
