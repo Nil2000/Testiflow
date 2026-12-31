@@ -31,7 +31,10 @@ export const processVideoMessage = async (videoMessage: Feedback) => {
 
     const transcription = await getVideoTranscription(videoUrl);
 
-    const messageToAnalyze = generateForTextFeedback(videoMessage);
+    const messageToAnalyze = generateForTextFeedback({
+      ...videoMessage,
+      answer: transcription,
+    });
 
     if (videoMessage.isSpamEnabled) {
       isSpam = await analyzeSpam(messageToAnalyze);
