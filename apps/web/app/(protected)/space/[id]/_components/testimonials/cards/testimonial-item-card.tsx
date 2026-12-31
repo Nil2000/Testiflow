@@ -120,7 +120,7 @@ export default function TestimonialCard({
             )}
           </div>
           <div className="flex items-center gap-1">
-            {renderStars(testimonial.rating)}
+            {testimonial.rating > 0 && renderStars(testimonial.rating)}
           </div>
         </div>
 
@@ -170,7 +170,9 @@ export default function TestimonialCard({
         {/* Action buttons footer */}
         <div className="flex items-center justify-between gap-2 px-4 py-3 bg-gradient-to-r from-muted/30 to-muted/20 border-t border-border/30">
           <div className="text-xs text-muted-foreground font-medium">
-            {testimonial.rating}/5 rating
+            {testimonial.rating > 0
+              ? `${testimonial.rating}/5 rating`
+              : "No rating"}
           </div>
           <div className="flex items-center gap-3">
             <ShareButton

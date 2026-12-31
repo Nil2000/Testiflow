@@ -40,10 +40,15 @@ export const submitTextFeedback = async (
 
   const { space, planLimits } = spaceCheck;
 
+  if (space.collectStar && validateFields.data.rating === 0) {
+    return { error: "Rating is required" };
+  }
+
   try {
     const feedback = await db.feedback.create({
       data: {
         ...validateFields.data,
+        rating: space.collectStar ? validateFields.data.rating : 0,
         feedbackType,
         space: {
           connect: {
@@ -151,6 +156,10 @@ export const submitVideoFeedback = async (
 
   const { space, planLimits } = spaceCheck;
 
+  if (space.collectStar && validateFields.data.rating === 0) {
+    return { error: "Rating is required" };
+  }
+
   if (space.collectionType === CollectionType.TEXT) {
     return { error: "This space doesn't accept video testimonials" };
   }
@@ -167,6 +176,7 @@ export const submitVideoFeedback = async (
     const feedback = await db.feedback.create({
       data: {
         ...validateFields.data,
+        rating: space.collectStar ? validateFields.data.rating : 0,
         videoUrl: video.url,
         feedbackType: FeedbackType.VIDEO,
         space: {
