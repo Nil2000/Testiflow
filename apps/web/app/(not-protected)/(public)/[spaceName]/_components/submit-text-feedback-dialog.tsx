@@ -22,7 +22,6 @@ import feedbackSchema from "@/schemas/feedbackSchema";
 import { submitTextFeedback } from "@/actions/feedbackActions";
 import { FeedbackType } from "@repo/db/enums";
 import { uploadFileToBucket } from "@/actions/fileAction";
-import { createId } from "@paralleldrive/cuid2";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Question, SpaceResponse } from "@/lib/types";
 
@@ -65,11 +64,8 @@ export default function SubmitTextFeedbackDialog({
     console.log(file);
     const url = await uploadFileToBucket({
       file: file,
-      key: `space/${spaceName}/profilePicUrl/${createId() + createId()}.${
-        file.type.split("/")[1]
-      }`,
-      mimeType: file.type,
-      size: file.size,
+      spaceName,
+      folder: "profilePicUrl",
       validation: { type: "public-space", spaceName },
     });
     return url;

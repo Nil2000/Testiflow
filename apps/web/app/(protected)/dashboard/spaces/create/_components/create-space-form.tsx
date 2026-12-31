@@ -95,11 +95,8 @@ export default function CreateSpaceForm({
       }
       const url = await uploadFileToBucket({
         file: file,
-        key: `space/${spaceName}/space-logo/${createId() + createId()}.${
-          file.type.split("/")[1]
-        }`,
-        mimeType: file.type,
-        size: file.size,
+        spaceName,
+        folder: "space-logo",
       });
       return url;
     } catch (error) {

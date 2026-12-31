@@ -17,8 +17,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import videoFeedbackSchema, {
   VideoFeedback,
 } from "@/schemas/videoFeedbackSchema";
-import { uploadFileToBucket } from "@/actions/fileAction";
-import { createId } from "@paralleldrive/cuid2";
+import { createVideoUploadUrl, uploadFileToBucket } from "@/actions/fileAction";
+import { putFileToSignedUrl } from "@/lib/video-upload";
 import { submitVideoFeedback } from "@/actions/feedbackActions";
 import { Input } from "@/components/ui/input";
 import CollectStarVideoRatings from "./collect-star-video";
@@ -46,6 +46,7 @@ export default function SubmitVideoFeedbackDialog({
   showThankYou,
 }: Props) {
   const playerRef = React.useRef<HTMLVideoElement>(null);
+  const [uploadPercent, setUploadPercent] = React.useState<number | null>(null);
   const [profilePicFile, setProfilePicFile] = React.useState<File | null>(null);
   const {
     control,
@@ -58,7 +59,6 @@ export default function SubmitVideoFeedbackDialog({
   } = useForm<VideoFeedback>({
     resolver: zodResolver(videoFeedbackSchema),
     defaultValues: {
-      videoUrl: "http://localhost:3000/logo.svg",
       name: "",
       email: "",
       rating: 3,
@@ -82,24 +82,6 @@ export default function SubmitVideoFeedbackDialog({
     playerRef.current = player;
   };
 
-  const uploadFile = async (
-    file: File,
-    spaceName: string,
-    catgeory: string
-  ) => {
-    if (!file) return;
-    const url = await uploadFileToBucket({
-      file: file,
-      key: `space/${spaceName}/${catgeory}/${createId() + createId()}.${
-        file.type.split("/")[1]
-      }`,
-      mimeType: file.type,
-      size: file.size,
-      validation: { type: "public-space", spaceName },
-    });
-    return url;
-  };
-
   const onSubmit = async (data: VideoFeedback) => {
     try {
       if (!videoFileBlob) {
@@ -111,13 +93,14 @@ export default function SubmitVideoFeedbackDialog({
 
       data.profileImageUrl = "";
       if (profilePicFile) {
-        const upload = await uploadFile(
-          profilePicFile,
+        const upload = await uploadFileToBucket({
+          file: profilePicFile,
           spaceName,
-          "profilePicUrl"
-        );
-        if (!upload || "error" in upload) {
-          console.error("Profile picture upload failed", upload?.error);
+          folder: "profilePicUrl",
+          validation: { type: "public-space", spaceName },
+        });
+        if (!upload.url) {
+          console.error("Profile picture upload failed", upload.error);
           setError("root", {
             message:
               "We couldn't upload your profile picture. Try again, or remove it and submit.",
@@ -127,25 +110,34 @@ export default function SubmitVideoFeedbackDialog({
         data.profileImageUrl = upload.url;
       }
 
-      const file = new File(
-        [videoFileBlob],
-        `${createId()}feedback-video.mp4`,
-        {
-          type: "video/mp4",
-        }
+      const videoUpload = await createVideoUploadUrl(
+        spaceId,
+        videoFileBlob.type,
+        videoFileBlob.size
       );
+      if (videoUpload.error !== undefined) {
+        setError("root", { message: videoUpload.error });
+        return;
+      }
 
-      const videoUpload = await uploadFile(file, spaceName, "feedbackVideo");
-      if (!videoUpload || "error" in videoUpload) {
-        console.error("Video upload failed", videoUpload?.error);
+      try {
+        setUploadPercent(0);
+        await putFileToSignedUrl(
+          videoUpload.uploadUrl,
+          videoFileBlob,
+          videoUpload.contentType,
+          setUploadPercent
+        );
+      } catch (error) {
+        console.error(error);
         setError("root", {
-          message: "We couldn't upload your video. Please try submitting again.",
+          message:
+            "We couldn't upload your video. Check your connection and try submitting again.",
         });
         return;
       }
-      data.videoUrl = videoUpload.url;
 
-      const res = await submitVideoFeedback(spaceId, data);
+      const res = await submitVideoFeedback(spaceId, videoUpload.key, data);
       if (res.error) {
         setError("root", { message: res.error });
         return;
@@ -156,6 +148,8 @@ export default function SubmitVideoFeedbackDialog({
         message: "Something went wrong. Please try submitting again.",
       });
       return;
+    } finally {
+      setUploadPercent(null);
     }
 
     onClose();
@@ -321,11 +315,6 @@ export default function SubmitVideoFeedbackDialog({
               />
             </div>
           </div>
-          {errors.videoUrl && (
-            <p className="text-destructive text-xs">
-              {errors.videoUrl.message}
-            </p>
-          )}
           {errors.root && (
             <p role="alert" className="text-destructive text-sm pt-2">
               {errors.root.message}
@@ -347,7 +336,14 @@ export default function SubmitVideoFeedbackDialog({
               Retake
             </Button>
             <Button className="w-full sm:w-24 me-2" type="submit" disabled={isSubmitting}>
-              {isSubmitting ? <Loader2 className="animate-spin" /> : "Submit"}
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="animate-spin" />
+                  {uploadPercent !== null && `${uploadPercent}%`}
+                </>
+              ) : (
+                "Submit"
+              )}
             </Button>
           </DialogFooter>
         </form>
