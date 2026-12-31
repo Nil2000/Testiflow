@@ -1,3 +1,4 @@
+import LegalConsent from "@/components/legal-consent";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -330,6 +331,7 @@ export default function SubmitVideoFeedbackDialog({
               {errors.root.message}
             </p>
           )}
+          <LegalConsent action="submitting" />
           <DialogFooter className="pt-4">
             <Button
               type="button"

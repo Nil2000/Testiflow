@@ -83,6 +83,14 @@ export function LandingFooter({ loggedIn }: { loggedIn: boolean }) {
         {SAMPLE_BRAND} and the reviews on this page are made-up examples. Photos
         from Unsplash.
       </p>
+      <nav aria-label="Legal" className="mx-auto mt-4 flex max-w-6xl gap-6 text-sm">
+        <Link href="/privacy" className={linkClass}>
+          Privacy Policy
+        </Link>
+        <Link href="/terms" className={linkClass}>
+          Terms of Service
+        </Link>
+      </nav>
     </footer>
   );
 }

@@ -1,3 +1,4 @@
+import LegalConsent from "@/components/legal-consent";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -311,6 +312,7 @@ export default function SubmitTextFeedbackDialog({
               {errors.root.message}
             </p>
           )}
+          <LegalConsent action="submitting" />
           <DialogFooter>
             <Button
               className="mt-4 w-full sm:w-24"
