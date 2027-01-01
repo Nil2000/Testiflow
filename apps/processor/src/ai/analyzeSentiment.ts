@@ -51,14 +51,11 @@ Message: ${message}`,
         return result as "POSITIVE" | "NEGATIVE" | "NEUTRAL";
       }
 
-      console.warn(
-        `Unexpected sentiment result: ${result}, defaulting to NEUTRAL`,
-      );
+      console.warn("Unexpected sentiment result, defaulting to NEUTRAL");
       return "NEUTRAL" as const;
     },
     { label: "sentiment analysis" },
   ).catch((error) => {
-    console.error("SENTIMENT_ANALYSIS_ERROR", error);
-    throw new Error("Failed to analyze sentiment");
+    throw new Error("Failed to analyze sentiment", { cause: error });
   });
 };

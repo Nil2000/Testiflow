@@ -1,6 +1,7 @@
 import { analyzeSentiment } from "../ai/analyzeSentiment";
 import { analyzeSpam } from "../ai/analyzeSpam";
 import type { Feedback } from "../types";
+import { reportError } from "../monitoring";
 import { updateFeedback } from "./updateFeedback";
 
 const generateForTextFeedback = (feedback: Feedback) => {
@@ -47,7 +48,7 @@ export const processTextMessage = async (feedback: Feedback) => {
       sentimentStatus: "COMPLETED",
     });
   } catch (error) {
-    console.error("Error processing text message:", error);
+    reportError("TEXT_ANALYSIS_ERROR", error, feedback.id);
     // Update status to FAILED on error
     try {
       await updateFeedback({
@@ -58,8 +59,8 @@ export const processTextMessage = async (feedback: Feedback) => {
         spamStatus: "FAILED",
         sentimentStatus: "FAILED",
       });
-    } catch (parseError) {
-      console.error("Failed to parse error message:", parseError);
+    } catch (callbackError) {
+      reportError("MARK_FAILED_ERROR", callbackError, feedback.id);
     }
   }
 };

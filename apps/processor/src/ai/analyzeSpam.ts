@@ -51,7 +51,6 @@ Testimonial: ${message}`,
     },
     { label: "spam analysis" },
   ).catch((error) => {
-    console.error("SPAM_ANALYSIS_ERROR", error);
-    throw new Error("Failed to analyze spam");
+    throw new Error("Failed to analyze spam", { cause: error });
   });
 };
