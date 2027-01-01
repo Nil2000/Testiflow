@@ -26,7 +26,12 @@ export const monitoringOptions = {
   // It drops an error that looks like the previous one, which would hide that
   // a second testimonial failed for the same reason.
   integrations: (defaults: { name: string }[]) =>
-    defaults.filter(({ name }) => name !== "Dedupe"),
+    defaults.filter(
+      ({ name }) =>
+        name !== "Dedupe" &&
+        // Session records are usage statistics, sent even when nothing fails.
+        !name.endsWith("Session"),
+    ),
   beforeSend(event: Sentry.ErrorEvent) {
     delete event.extra;
     delete event.user;

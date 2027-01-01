@@ -64,6 +64,8 @@ const startTestMonitoring = () => {
     // The source lines around an error would include this file's sample data.
     dataCollection: { ...monitoringOptions.dataCollection, frameContextLines: 0 },
     dsn: "https://key@errors.invalid/1",
+    // Set in CI, where it would turn on session records.
+    release: "test",
     sendClientReports: false,
     // Keeps reports in memory instead of sending them.
     transport: () => ({
