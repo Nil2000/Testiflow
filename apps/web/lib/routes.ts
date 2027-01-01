@@ -20,7 +20,7 @@ export const authRoutes = [
 /** Page prefixes that require a signed-in user. */
 export const privateRoutePrefixes = [
   "/dashboard",
-  "/space/",
+  "/space",
   "/buy-premium",
 ];
 
@@ -50,6 +50,16 @@ export const reservedPathSegments = new Set([
   "terms",
 ]);
 
+/** Matches whole segments, so "/dashboard" does not match a space at "/dashboard-tips". */
+function isUnderPrefix(pathname: string, prefix: string): boolean {
+  return pathname === prefix || pathname.startsWith(`${prefix}/`);
+}
+
+/** NextAuth's own endpoints. */
+export function isAuthApiRoute(pathname: string): boolean {
+  return isUnderPrefix(pathname, authPrefix);
+}
+
 export function isAuthRoute(pathname: string): boolean {
   return (
     authRoutes.includes(pathname) ||
@@ -58,15 +68,13 @@ export function isAuthRoute(pathname: string): boolean {
 }
 
 export function isPrivatePageRoute(pathname: string): boolean {
-  return privateRoutePrefixes.some(
-    (prefix) => pathname === prefix || pathname.startsWith(prefix)
+  return privateRoutePrefixes.some((prefix) =>
+    isUnderPrefix(pathname, prefix)
   );
 }
 
 export function isPublicApiRoute(pathname: string): boolean {
-  return publicApiPrefixes.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}`)
-  );
+  return publicApiPrefixes.some((prefix) => isUnderPrefix(pathname, prefix));
 }
 
 /** Any `/api/*` route that is not explicitly public requires a session. */
