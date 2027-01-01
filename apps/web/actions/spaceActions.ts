@@ -507,36 +507,6 @@ export const toggleSpamDetection = async (id: string, status: boolean) => {
   }
 };
 
-export const toggleAnalysis = async (id: string, status: boolean) => {
-  const authResult = await requireAuth();
-  if ("error" in authResult) {
-    return { error: authResult.error };
-  }
-
-  const ownership = await assertSpaceOwnership(authResult.userId, id);
-  if ("error" in ownership) {
-    return { error: ownership.error };
-  }
-
-  try {
-    await db.space.update({
-      where: {
-        id,
-      },
-      data: {
-        isSentimentEnabled: status,
-      },
-    });
-    return {
-      message: "Space analysis status updated successfully",
-    };
-  } catch (error) {
-    return {
-      error: error,
-    };
-  }
-};
-
 export const deleteSpace = async (id: string) => {
   const authResult = await requireAuth();
   if ("error" in authResult) {

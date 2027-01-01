@@ -379,7 +379,7 @@ pnpm --filter web test:unit        # web tests that need no database
 - Web uses Vitest. `*.test.ts` files get no database; `*.db.test.ts` files run one at a time against the test database, after pending migrations are applied to it.
 - CI shares one hosted test database across pull requests. Database tests must create their own rows with unique values and never assume empty tables.
 - Processor uses `bun test`. Do not import `src/index.ts` in a test: it starts the Redis loop.
-- Put tests next to the code they cover. Shared web test setup lives in `apps/web/test/`.
+- Put tests next to the code they cover. Shared web test setup lives in `apps/web/test/`. Use `test/fixtures.ts` for rows and `test/fake-auth.ts` to choose who is signed in.
 
 ### CI checks (match before PR)
 

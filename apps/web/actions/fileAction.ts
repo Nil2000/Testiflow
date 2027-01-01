@@ -157,22 +157,3 @@ export const createVideoUploadUrl = async (
     return { error: "Failed to start the video upload" };
   }
 };
-
-type GetFileTempUrlProps = {
-  key: string;
-  expires?: number;
-};
-
-export const getFileTempUrl = async ({ key, expires }: GetFileTempUrlProps) => {
-  const authResult = await requireAuth();
-  if ("error" in authResult) {
-    throw new Error(authResult.error);
-  }
-
-  const s3client = initClient();
-  return s3client.presignedGetObject(
-    process.env.S3_BUCKET!,
-    key,
-    expires ?? 24 * 3600,
-  );
-};
