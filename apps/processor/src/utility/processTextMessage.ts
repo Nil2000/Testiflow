@@ -16,7 +16,7 @@ export const processTextMessage = async (feedback: Feedback) => {
       await updateFeedback({
         feedbackId: feedback.id,
         spaceId: feedback.spaceId,
-        isSpam: true,
+        isSpam: feedback.isSpamEnabled,
         sentiment: "",
         spamStatus: "COMPLETED",
         sentimentStatus: "COMPLETED",

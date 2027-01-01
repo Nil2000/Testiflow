@@ -19,7 +19,7 @@ export const processVideoMessage = async (videoMessage: Feedback) => {
       await updateFeedback({
         feedbackId: videoMessage.id,
         spaceId: videoMessage.spaceId,
-        isSpam: true,
+        isSpam: videoMessage.isSpamEnabled,
         sentiment: "",
         spamStatus: "COMPLETED",
         sentimentStatus: "COMPLETED",
