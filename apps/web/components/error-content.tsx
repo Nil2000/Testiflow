@@ -4,7 +4,13 @@ import { useEffect } from "react";
 import * as Sentry from "@sentry/nextjs";
 import { Button } from "@/components/ui/button";
 
-export default function ErrorContent({ error }: { error: Error }) {
+export default function ErrorContent({
+  error,
+  retry,
+}: {
+  error: Error;
+  retry: () => void;
+}) {
   useEffect(() => {
     Sentry.captureException(error);
   }, [error]);
@@ -15,7 +21,7 @@ export default function ErrorContent({ error }: { error: Error }) {
       <p className="max-w-md text-muted-foreground">
         This page couldn&apos;t be loaded. Please try again in a moment.
       </p>
-      <Button onClick={() => window.location.reload()}>Try again</Button>
+      <Button onClick={() => retry()}>Try again</Button>
     </main>
   );
 }

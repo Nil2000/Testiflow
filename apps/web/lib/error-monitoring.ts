@@ -1,8 +1,11 @@
 import {
+  type addIntegration,
   captureConsoleIntegration,
   type ErrorEvent,
   type ExhaustiveDataCollection,
 } from "@sentry/nextjs";
+
+type Integration = Parameters<typeof addIntegration>[0];
 
 /** Any Sentry-compatible service. Reporting is off when this is empty. */
 export const SENTRY_DSN = process.env.NEXT_PUBLIC_SENTRY_DSN;
@@ -83,6 +86,10 @@ export const errorMonitoringOptions = {
   // Breadcrumbs record console output, clicks and visited URLs.
   maxBreadcrumbs: 0,
   // Most actions catch their errors and log them, so logs are the source.
-  integrations: [captureConsoleIntegration({ levels: ["error"] })],
+  integrations: (defaults: Integration[]) => [
+    // Session records are usage statistics, sent even when nothing fails.
+    ...defaults.filter(({ name }) => !name.endsWith("Session")),
+    captureConsoleIntegration({ levels: ["error"] }),
+  ],
   beforeSend: scrubEvent,
 };
