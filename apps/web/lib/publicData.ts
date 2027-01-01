@@ -96,7 +96,8 @@ export function toPublicTestimonial(feedback: Feedback): TestimonialResponse {
     isSpam: false,
     spamStatus: "COMPLETED",
     isSocial: feedback.isSocial,
-    sentiment: feedback.sentiment,
+    // Analysis results are for the space owner only.
+    sentiment: "NEUTRAL",
     sentimentStatus: "COMPLETED",
     source: feedback.source,
     sourceUrl: feedback.sourceUrl,
