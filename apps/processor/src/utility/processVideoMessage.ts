@@ -2,6 +2,7 @@ import { analyzeSentiment } from "../ai/analyzeSentiment";
 import { analyzeSpam } from "../ai/analyzeSpam";
 import { getVideoTranscription } from "../ai/getVideoTranscription";
 import type { Feedback } from "../types";
+import { reportError } from "../monitoring";
 import { updateFeedback } from "./updateFeedback";
 
 const generateForTextFeedback = (feedback: Feedback) => {
@@ -12,8 +13,6 @@ export const processVideoMessage = async (videoMessage: Feedback) => {
   let isSpam = false;
   let sentiment = "";
   try {
-    console.log("Processing video message:", videoMessage);
-
     // if video url is empty
     if (!videoMessage.videoUrl) {
       await updateFeedback({
@@ -55,7 +54,7 @@ export const processVideoMessage = async (videoMessage: Feedback) => {
       sentimentStatus: "COMPLETED",
     });
   } catch (error) {
-    console.error("Error processing video message:", error);
+    reportError("VIDEO_ANALYSIS_ERROR", error, videoMessage.id);
     // Update status to FAILED on error
     try {
       await updateFeedback({
@@ -66,8 +65,8 @@ export const processVideoMessage = async (videoMessage: Feedback) => {
         spamStatus: "FAILED",
         sentimentStatus: "FAILED",
       });
-    } catch (parseError) {
-      console.error("Failed to parse error message:", parseError);
+    } catch (callbackError) {
+      reportError("MARK_FAILED_ERROR", callbackError, videoMessage.id);
     }
   }
 };
