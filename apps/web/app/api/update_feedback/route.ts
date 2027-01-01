@@ -9,8 +9,9 @@ export async function PUT(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (!req.body) {
-    return NextResponse.json({ error: "No body provided" }, { status: 400 });
+  const body = await req.json().catch(() => null);
+  if (!body || typeof body !== "object") {
+    return NextResponse.json({ error: "Invalid body" }, { status: 400 });
   }
 
   const {
@@ -20,7 +21,39 @@ export async function PUT(req: NextRequest) {
     spamStatus,
     sentimentStatus,
     isSpam,
-  } = await req.json();
+  } = body;
+
+  // Prisma ignores undefined filters, so a missing id would match any row.
+  if (typeof feedbackId !== "string" || typeof spaceId !== "string") {
+    return NextResponse.json(
+      { error: "feedbackId and spaceId are required" },
+      { status: 400 }
+    );
+  }
+
+  if (isSpam !== undefined && typeof isSpam !== "boolean") {
+    return NextResponse.json({ error: "Invalid isSpam type" }, { status: 400 });
+  }
+
+  // The processor sends an empty sentiment when it did not analyze one.
+  if (sentiment && !Object.values(SentimentType).includes(sentiment)) {
+    return NextResponse.json(
+      { error: "Invalid sentiment type" },
+      { status: 400 }
+    );
+  }
+
+  for (const status of [spamStatus, sentimentStatus]) {
+    if (
+      status !== undefined &&
+      !Object.values(AnalysisStatus).includes(status)
+    ) {
+      return NextResponse.json(
+        { error: "Invalid analysis status" },
+        { status: 400 }
+      );
+    }
+  }
 
   try {
     const spaceExists = await db.space.findFirst({
@@ -36,6 +69,7 @@ export async function PUT(req: NextRequest) {
     const feedback = await db.feedback.findFirst({
       where: {
         id: feedbackId,
+        spaceId,
       },
     });
 
@@ -43,35 +77,6 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json(
         { error: "Feedback not found" },
         { status: 404 }
-      );
-    }
-
-    if (isSpam && typeof isSpam !== "boolean") {
-      return NextResponse.json(
-        { error: "Invalid isSpam type" },
-        { status: 400 }
-      );
-    }
-
-    if (
-      sentiment &&
-      typeof sentiment !== "string" &&
-      !Object.values(SentimentType).includes(sentiment)
-    ) {
-      return NextResponse.json(
-        { error: "Invalid sentiment type" },
-        { status: 400 }
-      );
-    }
-
-    if (
-      spamStatus &&
-      typeof spamStatus !== "string" &&
-      !Object.values(AnalysisStatus).includes(spamStatus)
-    ) {
-      return NextResponse.json(
-        { error: "Invalid spam status type" },
-        { status: 400 }
       );
     }
 
@@ -103,7 +108,7 @@ export async function PUT(req: NextRequest) {
       { status: 200 }
     );
   } catch (error) {
-    console.log("UPDATE FEEDBACK ERROR", error);
+    console.error("UPDATE_FEEDBACK_ERROR", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }
