@@ -377,6 +377,7 @@ Path-filtered workflows under `.github/workflows/`:
 | `ci_processor.yml` | `apps/processor/**` | typecheck, lint, build (`--filter=processor`) |
 | `ci_db.yml` | `packages/db/**` | `db:generate`, typecheck (`--filter=@repo/db`) |
 | `deploy_processor.yml` | manual (`workflow_dispatch`) | Build processor image to GHCR, write VPS `.env` from GitHub secrets, `docker compose pull && up -d` |
+| `deploy_db.yml` | manual (`workflow_dispatch`) | `prisma migrate deploy` against production (`DATABASE_URL` secret). Run from the branch with the new migrations **before** merging to `main` |
 
 Locally (same idea):
 
