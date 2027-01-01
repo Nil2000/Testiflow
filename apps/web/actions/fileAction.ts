@@ -107,6 +107,7 @@ export const uploadFileToBucket = async ({
       url: `${parseS3PublicBaseUrl()}/public/${key}`,
     };
   } catch (error) {
+    console.error("UPLOAD_FILE_ERROR", error);
     return {
       error,
     };
@@ -156,23 +157,4 @@ export const createVideoUploadUrl = async (
     console.error("CREATE_VIDEO_UPLOAD_URL_ERROR", error);
     return { error: "Failed to start the video upload" };
   }
-};
-
-type GetFileTempUrlProps = {
-  key: string;
-  expires?: number;
-};
-
-export const getFileTempUrl = async ({ key, expires }: GetFileTempUrlProps) => {
-  const authResult = await requireAuth();
-  if ("error" in authResult) {
-    throw new Error(authResult.error);
-  }
-
-  const s3client = initClient();
-  return s3client.presignedGetObject(
-    process.env.S3_BUCKET!,
-    key,
-    expires ?? 24 * 3600,
-  );
 };

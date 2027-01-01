@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import {
-  authPrefix,
   DEFAULT_REDIRECT,
+  isAuthApiRoute,
   isAuthRoute,
   requiresAuthentication,
 } from "./lib/routes";
@@ -17,7 +17,7 @@ export default auth((req) => {
   }
 
   // NextAuth handlers — always public
-  if (pathname.startsWith(authPrefix)) {
+  if (isAuthApiRoute(pathname)) {
     return NextResponse.next();
   }
 

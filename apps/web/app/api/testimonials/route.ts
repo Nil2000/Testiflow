@@ -195,7 +195,7 @@ export async function GET(req: NextRequest) {
       video: { total: videoTotal },
     });
   } catch (error) {
-    console.error(error);
+    console.error("GET_TESTIMONIALS_ERROR", error);
     return NextResponse.json({ error }, { status: 500 });
   }
 }

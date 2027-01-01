@@ -126,6 +126,7 @@ export const createSpace = async (values: z.infer<typeof spaceSchema>) => {
     ) {
       return { error: "That name is already taken. Please choose another." };
     }
+    console.error("CREATE_SPACE_ERROR", error);
     return {
       error: error,
     };
@@ -189,6 +190,7 @@ export const updateSpace = async (
       message: "Space updated successfully",
     };
   } catch (error) {
+    console.error("UPDATE_SPACE_ERROR", error);
     return {
       error: error,
     };
@@ -229,6 +231,7 @@ export const updateThanksSpace = async (
       message: "Thank you space updated successfully",
     };
   } catch (error) {
+    console.error("UPDATE_THANKS_SPACE_ERROR", error);
     return {
       error: error,
     };
@@ -259,6 +262,7 @@ export const changeSpaceStatus = async (id: string, status: boolean) => {
       message: "Space status updated successfully",
     };
   } catch (error) {
+    console.error("CHANGE_SPACE_STATUS_ERROR", error);
     return {
       error: error,
     };
@@ -285,7 +289,7 @@ export const spaceExists = cache(async (spaceName: string) => {
 
     return toPublicSpace(existingSpace);
   } catch (error) {
-    console.error(error);
+    console.error("SPACE_EXISTS_ERROR", error);
     return null;
   }
 });
@@ -358,6 +362,7 @@ export const getTestimonialsForWallOfLove = async (spaceName: string) => {
       },
     };
   } catch (error) {
+    console.error("GET_TESTIMONIALS_FOR_WALL_OF_LOVE_ERROR", error);
     return {
       error: error,
     };
@@ -416,7 +421,8 @@ export const saveWallOfLoveSettings = async (
       error: null,
       success: true,
     };
-  } catch {
+  } catch (error) {
+    console.error("SAVE_WALL_OF_LOVE_SETTINGS_ERROR", error);
     return {
       error: "Failed to save wall of love settings",
     };
@@ -459,6 +465,7 @@ export const toggleSentimentAnalysis = async (id: string, status: boolean) => {
       message: "Sentiment analysis status updated successfully",
     };
   } catch (error) {
+    console.error("TOGGLE_SENTIMENT_ANALYSIS_ERROR", error);
     return {
       error: error,
     };
@@ -501,36 +508,7 @@ export const toggleSpamDetection = async (id: string, status: boolean) => {
       message: "Spam detection status updated successfully",
     };
   } catch (error) {
-    return {
-      error: error,
-    };
-  }
-};
-
-export const toggleAnalysis = async (id: string, status: boolean) => {
-  const authResult = await requireAuth();
-  if ("error" in authResult) {
-    return { error: authResult.error };
-  }
-
-  const ownership = await assertSpaceOwnership(authResult.userId, id);
-  if ("error" in ownership) {
-    return { error: ownership.error };
-  }
-
-  try {
-    await db.space.update({
-      where: {
-        id,
-      },
-      data: {
-        isSentimentEnabled: status,
-      },
-    });
-    return {
-      message: "Space analysis status updated successfully",
-    };
-  } catch (error) {
+    console.error("TOGGLE_SPAM_DETECTION_ERROR", error);
     return {
       error: error,
     };
@@ -563,6 +541,7 @@ export const deleteSpace = async (id: string) => {
       message: "Space deleted successfully",
     };
   } catch (error) {
+    console.error("DELETE_SPACE_ERROR", error);
     return {
       error: error,
     };

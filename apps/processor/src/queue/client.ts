@@ -1,5 +1,9 @@
 import Redis from "ioredis";
+import { reportError } from "../monitoring";
 import { withRetry } from "../utility/retry";
+
+// The loop keeps retrying, so a long outage would flood the tracker.
+const QUEUE_ERROR_REPORT_INTERVAL_MS = 60 * 60 * 1000;
 
 const getRedisClient = () => {
   if (!process.env.REDIS_URL) {
@@ -23,6 +27,8 @@ export const startGettingMessageFromQueue = async ({
 
   console.log(`Listening to Redis queue: ${topic}`);
 
+  let lastReportedAt = -Infinity;
+
   while (true) {
     try {
       const result = await withRetry(
@@ -34,18 +40,22 @@ export const startGettingMessageFromQueue = async ({
         const [queueName, message] = result;
         console.log({
           queue: queueName,
-          message,
           timestamp: new Date().toISOString(),
         });
 
         try {
           await processMessage(message);
         } catch (error) {
-          console.error("Error processing message:", error);
+          reportError("PROCESS_MESSAGE_ERROR", error);
         }
       }
     } catch (error) {
-      console.error("Error consuming from Redis queue:", error);
+      if (Date.now() - lastReportedAt >= QUEUE_ERROR_REPORT_INTERVAL_MS) {
+        lastReportedAt = Date.now();
+        reportError("CONSUME_QUEUE_ERROR", error);
+      } else {
+        console.error("CONSUME_QUEUE_ERROR", error);
+      }
       await new Promise((resolve) => setTimeout(resolve, 1000));
     }
   }

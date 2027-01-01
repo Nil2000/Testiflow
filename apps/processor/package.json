@@ -4,8 +4,8 @@
   "type": "module",
   "private": true,
   "devDependencies": {
-    "@types/bun": "latest",
     "@eslint/js": "^9.17.0",
+    "@types/bun": "latest",
     "dotenv-cli": "^11.0.0",
     "eslint": "^9.17.0",
     "typescript": "^6.0.3",
@@ -16,9 +16,11 @@
     "start": "dotenv -e ../../.env -- bun run src/index.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
+    "test": "bun test",
     "build": "bun build src/index.ts --outdir=dist --target=bun"
   },
   "dependencies": {
+    "@sentry/bun": "^11.30.0",
     "ioredis": "^5.4.1"
   }
 }

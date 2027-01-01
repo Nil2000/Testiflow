@@ -221,6 +221,7 @@ Scripts load it via `dotenv-cli` (`dotenv -e .env -- …` at root, `dotenv -e ..
 | Variable | Required | Notes |
 |----------|----------|-------|
 | `DATABASE_URL` | Yes | PostgreSQL connection string |
+| `TEST_DATABASE_URL` | For tests | Local: Docker Postgres from `docker-compose.dev.yml`. Never falls back to `DATABASE_URL`. Database must be named `testiflow_test` or `testiflow-test` |
 | `NEXT_PUBLIC_BASE_URL` | Yes | e.g. `http://localhost:3000` |
 | `AUTH_SECRET` | Yes | NextAuth secret |
 | `INTERNAL_API_KEY` | Yes | Must match web ↔ processor; secures `/api/update_feedback` |
@@ -234,7 +235,9 @@ Scripts load it via `dotenv-cli` (`dotenv -e .env -- …` at root, `dotenv -e ..
 | `REDIS_TEXT_QUEUE`, `REDIS_VIDEO_QUEUE` | Legacy / unused by unified worker | Prefer `REDIS_QUEUE` |
 | `APP_URL` | Yes (processor) | Web app base URL for callbacks |
 | `OPENROUTER_API_KEY` | Yes (if analysis enabled) | AI provider |
+| `SENTRY_DSN` | No | Processor error monitoring; any Sentry-compatible service. Report errors with `reportError` from `src/monitoring.ts`, and never log message contents |
 | `NEXT_PUBLIC_POSTHOG_*`, `POSTHOG_*` | No | Analytics |
+| `NEXT_PUBLIC_SENTRY_DSN` | No | Web error monitoring; any Sentry-compatible service. Read at build time |
 | `NEXT_PUBLIC_UPLOAD_VIDEO_MAX_SIZE` | No | MB, default 100 |
 | `NEXT_PUBLIC_UPLOAD_VIDEO_MAX_DURATION` | No | Minutes, default 5 |
 
@@ -305,6 +308,8 @@ if ("error" in authResult) {
 return { error: "User-facing message" };
 ```
 
+When `NEXT_PUBLIC_SENTRY_DSN` is set, every `console.error` is reported, so a caught error must be logged with the whole `error` object. Put a constant label first: it is the only logged text that is sent. `apps/web/lib/error-monitoring.ts` keeps personal data out of reports.
+
 ### Authorization
 
 Always use guards from `@/lib/authGuards`:
@@ -367,22 +372,37 @@ pnpm db:studio
 pnpm processor:start
 ```
 
+### Tests
+
+```bash
+docker compose -f docker-compose.dev.yml up -d db   # the first test run creates testiflow_test
+pnpm test                          # everything
+pnpm --filter web test:unit        # web tests that need no database
+```
+
+- Web uses Vitest. `*.test.ts` files get no database; `*.db.test.ts` files run one at a time against the test database, after pending migrations are applied to it.
+- CI shares one hosted test database across pull requests. Database tests must create their own rows with unique values and never assume empty tables.
+- Processor uses `bun test`. Do not import `src/index.ts` in a test: it starts the Redis loop.
+- Put tests next to the code they cover. Shared web test setup lives in `apps/web/test/`. Use `test/fixtures.ts` for rows and `test/fake-auth.ts` to choose who is signed in.
+
 ### CI checks (match before PR)
 
 Path-filtered workflows under `.github/workflows/`:
 
 | Workflow | Paths | Commands |
 |----------|-------|----------|
-| `ci_web.yml` | `apps/web/**`, `packages/db/**` | typecheck, lint, build (`--filter=web`) |
-| `ci_processor.yml` | `apps/processor/**` | typecheck, lint, build (`--filter=processor`) |
+| `ci_web.yml` | `apps/web/**`, `packages/db/**` | typecheck, lint, unit tests, build (`--filter=web`) |
+| `ci_web_db.yml` | `apps/web/**`, `packages/db/**` | `test:db` against the shared hosted test database (`TEST_DATABASE_URL` secret). Runs one at a time; skipped for forks |
+| `ci_processor.yml` | `apps/processor/**` | typecheck, lint, test, build (`--filter=processor`) |
 | `ci_db.yml` | `packages/db/**` | `db:generate`, typecheck (`--filter=@repo/db`) |
 | `deploy_processor.yml` | manual (`workflow_dispatch`) | Build processor image to GHCR, write VPS `.env` from GitHub secrets, `docker compose pull && up -d` |
+| `deploy_db.yml` | manual (`workflow_dispatch`) | `prisma migrate deploy` against production (`DATABASE_URL` secret). Run from the branch with the new migrations **before** merging to `main` |
 
 Locally (same idea):
 
 ```bash
-pnpm exec dotenv -e .env -- turbo run typecheck lint build --filter=web
-pnpm exec turbo run typecheck lint build --filter=processor
+pnpm exec dotenv -e .env -- turbo run typecheck lint test build --filter=web
+pnpm exec turbo run typecheck lint test build --filter=processor
 pnpm exec dotenv -e .env -- turbo run db:generate typecheck --filter=@repo/db
 ```
 

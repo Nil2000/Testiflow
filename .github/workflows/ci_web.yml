@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   check:
-    name: Web typecheck, lint, build
+    name: Web typecheck, lint, unit tests, build
     runs-on: ubuntu-latest
 
     steps:
@@ -46,6 +46,9 @@ jobs:
 
       - name: Lint
         run: pnpm exec turbo run lint --filter=web
+
+      - name: Unit tests
+        run: pnpm --filter web test:unit
 
       - name: Build
         run: pnpm exec dotenv -e .env -- turbo run build --filter=web
