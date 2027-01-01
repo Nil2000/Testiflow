@@ -49,6 +49,7 @@ export async function GET(
     });
     return NextResponse.json({ space }, { status: 200 });
   } catch (error) {
+    console.error("GET_SPACE_ERROR", error);
     return NextResponse.json({ error: error }, { status: 400 });
   }
 }

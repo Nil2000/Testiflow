@@ -107,6 +107,7 @@ export const uploadFileToBucket = async ({
       url: `${parseS3PublicBaseUrl()}/public/${key}`,
     };
   } catch (error) {
+    console.error("UPLOAD_FILE_ERROR", error);
     return {
       error,
     };

@@ -40,6 +40,7 @@
     "@remixicon/react": "^4.6.0",
     "@remotion/google-fonts": "^4.0.282",
     "@repo/db": "workspace:*",
+    "@sentry/nextjs": "^11.30.0",
     "@tabler/icons-react": "^3.34.0",
     "@uidotdev/usehooks": "^2.4.1",
     "@vercel/analytics": "^2.0.1",

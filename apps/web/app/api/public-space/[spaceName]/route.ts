@@ -63,6 +63,7 @@ export async function GET(
 
     return NextResponse.json({ space: existingSpace }, { status: 200 });
   } catch (error) {
+    console.error("GET_PUBLIC_SPACE_ERROR", error);
     return NextResponse.json({ error: error }, { status: 400 });
   }
 }
