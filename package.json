@@ -6,6 +6,7 @@
     "build": "dotenv -e .env -- turbo run build",
     "vercel:build": "turbo run vercel:build --filter=web",
     "lint": "turbo run lint",
+    "test": "turbo run test",
     "typecheck": "dotenv -e .env -- turbo run typecheck",
     "db:generate": "dotenv -e .env -- turbo run db:generate",
     "db:migrate": "dotenv -e .env -- pnpm --filter @repo/db db:migrate",

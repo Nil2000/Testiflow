@@ -134,6 +134,8 @@ Note: `.env.example` still lists legacy `REDIS_TEXT_QUEUE` / `REDIS_VIDEO_QUEUE`
 | `pnpm dev` | Turbo dev (web; prisma generate first) |
 | `pnpm build` | Production build |
 | `pnpm typecheck` / `pnpm lint` | Checks across packages |
+| `pnpm test` | All tests; needs the Docker Postgres and `TEST_DATABASE_URL` |
+| `pnpm --filter web test:unit` | Web tests that need no database |
 | `pnpm db:generate` | `prisma generate` in `@repo/db` |
 | `pnpm db:migrate` | `prisma migrate dev` |
 | `pnpm db:studio` | Prisma Studio |

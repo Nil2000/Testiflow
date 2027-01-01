@@ -16,6 +16,7 @@
     "start": "dotenv -e ../../.env -- bun run src/index.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
+    "test": "bun test",
     "build": "bun build src/index.ts --outdir=dist --target=bun"
   },
   "dependencies": {

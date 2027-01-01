@@ -25,6 +25,11 @@
       "dependsOn": ["^db:generate", "db:generate"]
     },
     "lint": {},
+    // Not cached: the web tests depend on a database Turbo cannot see.
+    "test": {
+      "cache": false,
+      "dependsOn": ["^db:generate"]
+    },
     "typecheck": {
       "dependsOn": ["^db:generate", "db:generate"]
     }
