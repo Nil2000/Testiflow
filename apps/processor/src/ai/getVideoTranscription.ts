@@ -9,8 +9,6 @@ export const getVideoTranscription = async (videoUrl: string) => {
 
   return withRetry(
     async () => {
-      console.log(`Transcribing video: ${videoUrl}`);
-
       const response = await fetch(OPENROUTER_API_URL, {
         method: "POST",
         headers: {
@@ -58,7 +56,6 @@ export const getVideoTranscription = async (videoUrl: string) => {
         throw new Error(data.error.message ?? "OpenRouter request failed");
       }
 
-      console.log("Transcription response:", JSON.stringify(data, null, 2));
       const content = data.choices?.[0]?.message?.content;
       if (!content) {
         throw new Error("No transcription returned from OpenRouter");
@@ -67,7 +64,6 @@ export const getVideoTranscription = async (videoUrl: string) => {
     },
     { label: "video transcription" },
   ).catch((error) => {
-    console.error("VIDEO_TRANSCRIPTION_ERROR", error);
-    throw new Error("Failed to transcribe video");
+    throw new Error("Failed to transcribe video", { cause: error });
   });
 };

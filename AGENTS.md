@@ -235,6 +235,7 @@ Scripts load it via `dotenv-cli` (`dotenv -e .env -- …` at root, `dotenv -e ..
 | `REDIS_TEXT_QUEUE`, `REDIS_VIDEO_QUEUE` | Legacy / unused by unified worker | Prefer `REDIS_QUEUE` |
 | `APP_URL` | Yes (processor) | Web app base URL for callbacks |
 | `OPENROUTER_API_KEY` | Yes (if analysis enabled) | AI provider |
+| `SENTRY_DSN` | No | Processor error monitoring; any Sentry-compatible service. Report errors with `reportError` from `src/monitoring.ts`, and never log message contents |
 | `NEXT_PUBLIC_POSTHOG_*`, `POSTHOG_*` | No | Analytics |
 | `NEXT_PUBLIC_SENTRY_DSN` | No | Web error monitoring; any Sentry-compatible service. Read at build time |
 | `NEXT_PUBLIC_UPLOAD_VIDEO_MAX_SIZE` | No | MB, default 100 |
