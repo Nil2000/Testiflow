@@ -23,7 +23,6 @@ import { StyleSettings } from "@/lib/types";
 export const submitTextFeedback = async (
   spaceId: string,
   values: Feedback,
-  feedbackType: FeedbackType,
 ) => {
   const validateFields = feedbackSchema.safeParse(values);
 
@@ -44,12 +43,16 @@ export const submitTextFeedback = async (
     return { error: "Rating is required" };
   }
 
+  if (space.collectionType === CollectionType.VIDEO) {
+    return { error: "This space doesn't accept text testimonials" };
+  }
+
   try {
     const feedback = await db.feedback.create({
       data: {
         ...validateFields.data,
         rating: space.collectStar ? validateFields.data.rating : 0,
-        feedbackType,
+        feedbackType: FeedbackType.TEXT,
         space: {
           connect: {
             id: spaceId,

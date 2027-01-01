@@ -20,7 +20,6 @@ import { Feedback } from "@/schemas/feedbackSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import feedbackSchema from "@/schemas/feedbackSchema";
 import { submitTextFeedback } from "@/actions/feedbackActions";
-import { FeedbackType } from "@repo/db/enums";
 import { uploadFileToBucket } from "@/actions/fileAction";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Question, SpaceResponse } from "@/lib/types";
@@ -98,7 +97,7 @@ export default function SubmitTextFeedbackDialog({
       // Clear imageUrl as it's not used for profile images
       data.imageUrl = "";
 
-      const res = await submitTextFeedback(space.id, data, FeedbackType.TEXT);
+      const res = await submitTextFeedback(space.id, data);
       if (res.error) {
         setError("root", { message: res.error });
         return;
