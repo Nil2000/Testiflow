@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   check:
-    name: Processor typecheck, lint, build
+    name: Processor typecheck, lint, test, build
     runs-on: ubuntu-latest
 
     steps:
@@ -48,6 +48,9 @@ jobs:
 
       - name: Lint
         run: pnpm exec turbo run lint --filter=processor
+
+      - name: Test
+        run: pnpm exec turbo run test --filter=processor
 
       - name: Build
         run: pnpm exec turbo run build --filter=processor
