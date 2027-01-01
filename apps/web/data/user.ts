@@ -8,7 +8,8 @@ export const getUserByEmail = async (email: string) => {
       },
     });
     return user;
-  } catch {
+  } catch (error) {
+    console.error("GET_USER_BY_EMAIL_ERROR", error);
     return null;
   }
 };
@@ -21,7 +22,8 @@ export const getUserById = async (id: string) => {
       },
     });
     return user;
-  } catch {
+  } catch (error) {
+    console.error("GET_USER_BY_ID_ERROR", error);
     return null;
   }
 };

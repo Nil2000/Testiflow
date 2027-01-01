@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import Redis from "ioredis";
 
 let redis_client: Redis | null = null;
@@ -16,9 +15,8 @@ export const getRedisClient = async () => {
 
     console.log("Connected to Redis");
     return redis_client;
-  } catch (error: any) {
-    console.error("Error creating Redis client:", error.message);
-    console.log(error.stack);
+  } catch (error) {
+    console.error("Error creating Redis client:", error);
     throw error;
   }
 };
